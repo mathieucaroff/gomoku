@@ -9,6 +9,8 @@
     --neutral-color: #965;
 
     --highlight-color: #0f0;
+    /* the hint must not look like the last move, highlighted in green */
+    --hint-color: #ffb300;
 
     --foreground-color: #000000;
     --background-color: #ffffff;
@@ -124,17 +126,28 @@ table.board.board--turn-1 .cross--hint {
 table.board.board--turn-2 .cross--hint {
     background-color: var(--second-color);
 }
+/* a dashed ring around a pulsing translucent stone, unlike the solid green
+   outline of the last move */
 table.board .cross--hint {
-    opacity: 0.6;
+    position: relative;
+    z-index: 1;
     color: transparent;
-    animation: hint-pulse 1s ease-in-out infinite alternate;
+    outline: 3px dashed var(--hint-color);
+    outline-offset: 2px;
+    animation: hint-pulse 0.8s ease-in-out infinite alternate;
 }
 @keyframes hint-pulse {
     from {
-        box-shadow: 0 0 0 1px var(--highlight-color);
+        opacity: 0.25;
     }
     to {
-        box-shadow: 0 0 0 4px var(--highlight-color);
+        opacity: 0.7;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    table.board .cross--hint {
+        animation: none;
+        opacity: 0.5;
     }
 }
 
