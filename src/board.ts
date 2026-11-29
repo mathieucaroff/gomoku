@@ -39,3 +39,44 @@ export function getOpeningMoveArray(size: number): Position[] {
     y: start + Math.floor(k / 5),
   }))
 }
+
+/**
+ * The stones of every line of five or more of the same color. Usually empty,
+ * or one line of five, but a single move can complete several lines.
+ */
+export function findWinningLines(board: Board): Position[] {
+  let result: Position[] = []
+  let size = board.length
+  let at = (x: number, y: number) =>
+    0 <= x && x < size && 0 <= y && y < size ? board[y][x] : 0
+  let directions = [
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [1, -1],
+  ]
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let color = board[y][x]
+      if (color === 0) {
+        continue
+      }
+      for (let [dx, dy] of directions) {
+        // only count each run from its first stone
+        if (at(x - dx, y - dy) === color) {
+          continue
+        }
+        let length = 1
+        while (at(x + dx * length, y + dy * length) === color) {
+          length++
+        }
+        if (length >= 5) {
+          for (let k = 0; k < length; k++) {
+            result.push({ x: x + dx * k, y: y + dy * k })
+          }
+        }
+      }
+    }
+  }
+  return result
+}

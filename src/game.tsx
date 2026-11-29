@@ -9,7 +9,12 @@ import { Cross } from "./components/Cross/Cross"
 import { Modal } from "./components/Modal/Modal"
 import { UrlExportButton } from "./components/UrlExportButton/UrlExportButton"
 import type { AiRequest, AiResponse } from "./ai.worker"
-import { BOARD_SIZE_OPTIONS, getBoard, parseBoardSize } from "./board"
+import {
+  BOARD_SIZE_OPTIONS,
+  findWinningLines,
+  getBoard,
+  parseBoardSize,
+} from "./board"
 import { GomokuAiOne } from "./core/gomokuAiOne"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
@@ -98,6 +103,10 @@ export function Game(prop: {
   let moveNumberGrid = board.map((row) => row.map(() => 0))
   state.moveHistory.forEach(({ x, y }, k) => {
     moveNumberGrid[y][x] = k + 1
+  })
+  let winningGrid = board.map((row) => row.map(() => false))
+  findWinningLines(board).forEach(({ x, y }) => {
+    winningGrid[y][x] = true
   })
   let turn = ((state.moveHistory.length % 2) + 1) as Turn
   let moveCount = Math.ceil(state.moveHistory.length / 2)
@@ -658,9 +667,9 @@ export function Game(prop: {
                       disabled={disableBoardCrosses}
                       playable={isHumanTurn && value === 0}
                       className={
-                        lastPlay.x === x && lastPlay.y === y
-                          ? "cross--highlight"
-                          : ""
+                        (lastPlay.x === x && lastPlay.y === y
+                          ? "cross--highlight "
+                          : "") + (winningGrid[y][x] ? "cross--winning" : "")
                       }
                       value={value}
                       label={

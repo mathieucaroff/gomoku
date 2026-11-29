@@ -93,6 +93,16 @@ table.board .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
 .cross--highlight {
     border-color: var(--highlight-color);
 }
+/* the stones of the winning line of five */
+.cross--winning {
+    /* above the neighbouring squares, so the glow is not covered */
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 3px var(--first-highlight-color), 0 0 8px 3px var(--first-highlight-color);
+}
+.cross--winning.cross--2 {
+    box-shadow: 0 0 0 3px var(--second-highlight-color), 0 0 8px 3px var(--second-highlight-color);
+}
 
 /* dark theme */
 html.dark {
