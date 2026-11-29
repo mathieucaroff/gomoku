@@ -76,6 +76,9 @@ html.dark .cross--0 {
 .cross--2, html.dark .cross--2 {
     background-color: var(--second-color);
 }
+table.board .cross:enabled:not([aria-disabled]) {
+    cursor: pointer;
+}
 .cross--highlight {
     border-color: var(--highlight-color);
 }

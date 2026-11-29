@@ -100,6 +100,10 @@ export function Game(prop: {
     state.moveHistory,
   ).getMove()
   let disableBoardCrosses = gameover
+  let isHumanTurn =
+    state.versus === "humanHuman" ||
+    (state.versus === "humanAi" && turn === 1) ||
+    (state.versus === "aiHuman" && turn === 2)
   /** \/ reusable variables \/ */
 
   /** /\ text /\ */
@@ -605,6 +609,7 @@ export function Game(prop: {
                       onKeyDown={handleKeyDown}
                       onClick={({ x, y }) => handlePlay({ x, y })}
                       disabled={disableBoardCrosses}
+                      playable={isHumanTurn && value === 0}
                       className={
                         (lastPlay.x === x && lastPlay.y === y
                           ? "cross--highlight "
