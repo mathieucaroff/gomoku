@@ -562,8 +562,8 @@ export function Game(prop: {
             <h1>Gomoku</h1>
           </a>
           <p style={{ maxWidth: "300px" }}>
-            Fill a row, a column or a diagonal of five consecutive cross of your
-            color to win.
+            Fill a row, a column or a diagonal with five consecutive stones of
+            your color to win.
           </p>
           <div>
             Game mode:{" "}
