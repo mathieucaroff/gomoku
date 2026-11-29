@@ -89,8 +89,16 @@ export function Game(prop: {
   let board = getBoard(state.moveHistory)
   let turn = ((state.moveHistory.length % 2) + 1) as Turn
   let moveCount = Math.ceil(state.moveHistory.length / 2)
-  let undoCount =
-    state.versus === "humanAi" || state.versus === "aiHuman" ? 2 : 1
+  // Against the AI, undo goes back to the previous position where it is the
+  // human's turn: 1 move back while the AI is thinking or after the human
+  // won, 2 moves back otherwise.
+  let undoCount = 1
+  if (state.versus === "humanAi" || state.versus === "aiHuman") {
+    let humanParity = state.versus === "humanAi" ? 0 : 1
+    if ((state.moveHistory.length - 1) % 2 !== humanParity) {
+      undoCount = 2
+    }
+  }
 
   let score: number = 0
 
