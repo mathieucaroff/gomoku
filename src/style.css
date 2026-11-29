@@ -199,16 +199,22 @@ html.dark table.history th {
 html.dark table.history td + td, html.dark table.history th + th {
     border-left-color: grey;
 }
-/* header width */
-table.history th:nth-of-type(2) {
-    width: 124px;
+/* the moves, which show their position when clicked */
+table.history td {
+    padding: 0;
 }
-table.history th:nth-of-type(3) {
-    width: 70px;
+table.history button.history-move {
+    width: 100%;
+    padding: 1px 4px;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
-/* body width */
-table.history td:nth-of-type(2), table.history td:nth-of-type(3) {
-    width: 60px;
+table.history button.history-move:hover {
+    text-decoration: underline;
 }
 
 /* Scrolling table */

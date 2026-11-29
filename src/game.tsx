@@ -241,12 +241,28 @@ export function Game(prop: {
 
   let historyColgroup = (
     <colgroup>
-      <col span={1} style={{ width: "5%" }} />
-      <col span={1} style={{ width: "6%" }} />
-      <col span={1} style={{ width: "40%" }} />
-      <col span={1} style={{ width: "6%" }} />
-      <col span={1} style={{ width: "40%" }} />
+      <col span={1} style={{ width: "14%" }} />
+      <col span={1} style={{ width: "43%" }} />
+      <col span={1} style={{ width: "43%" }} />
     </colgroup>
+  )
+
+  // A move of the history: clicking it shows the position after that move
+  let renderHistoryMove = (move: Position, index: number) => (
+    <td
+      className={
+        isReplaying && shownLength === index + 1 ? "history-shown" : ""
+      }
+    >
+      <button
+        className="history-move"
+        title="Show the position after this move"
+        onClick={() => showPosition(index + 1)}
+      >
+        <Cross value={((index % 2) + 1) as Turn} textual />{" "}
+        {positionToString(move)}
+      </button>
+    </td>
   )
   /** \/ elements \/ */
 
@@ -440,16 +456,6 @@ export function Game(prop: {
         ?.focus?.()
     }
 
-  let handleGoBack = (time: number) => () => {
-    let moveHistory = state.moveHistory.slice(0, time)
-    setState((state) => ({
-      ...state,
-      moveHistory,
-      viewLength: null,
-      importExportGame: exportGame(moveHistory),
-      importError: "",
-    }))
-  }
   let handleUndo = () => {
     if (state.moveHistory.length === 0) {
       return
@@ -827,7 +833,7 @@ export function Game(prop: {
               <thead>
                 <tr>
                   <th>n°</th>
-                  <th colSpan={4}>move</th>
+                  <th colSpan={2}>move</th>
                 </tr>
               </thead>
             </table>
@@ -837,43 +843,8 @@ export function Game(prop: {
                 {pairs(state.moveHistory).map(([a, b], k) => (
                   <tr key={k}>
                     <td>{k + 1}</td>
-                    <td>
-                      <button title="go back" onClick={handleGoBack(2 * k)}>
-                        ⮌
-                      </button>
-                    </td>
-                    <td
-                      className={
-                        isReplaying && shownLength === 2 * k + 1
-                          ? "history-shown"
-                          : ""
-                      }
-                    >
-                      <Cross value={1} textual /> {positionToString(a)}
-                    </td>
-                    {b ? (
-                      <>
-                        <td>
-                          <button
-                            title="go back"
-                            onClick={handleGoBack(2 * k + 1)}
-                          >
-                            ⮌
-                          </button>
-                        </td>
-                        <td
-                          className={
-                            isReplaying && shownLength === 2 * k + 2
-                              ? "history-shown"
-                              : ""
-                          }
-                        >
-                          <Cross value={2} textual /> {positionToString(b)}
-                        </td>
-                      </>
-                    ) : (
-                      ""
-                    )}
+                    {renderHistoryMove(a, 2 * k)}
+                    {b ? renderHistoryMove(b, 2 * k + 1) : <td />}
                   </tr>
                 ))}
               </tbody>
