@@ -6,8 +6,13 @@
     <title>Gomoku</title>
     <script>
         // Add the tag "dark" class right at the beginning of the loading of the
-        // page to avoid a white flash.
-        if (location.search.slice(1).split("&").includes("dark")) {
+        // page to avoid a white flash. Without a dark URL parameter, follow the
+        // system theme.
+        var darkParameter = new URLSearchParams(location.search).get("dark")
+        var dark = darkParameter === null
+            ? matchMedia("(prefers-color-scheme: dark)").matches
+            : darkParameter === "" || !!+darkParameter
+        if (dark) {
             document.documentElement.classList.add("dark")
         }
     </script>

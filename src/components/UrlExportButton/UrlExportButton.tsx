@@ -15,6 +15,10 @@ export function UrlExportButton(props: ExportButtonProps) {
         for (let name of props.propertyNameArray) {
           let value = props.targetObject[name]
           value = props?.transform?.[name]?.(value) ?? value
+          if (value === undefined) {
+            url.searchParams.delete(name)
+            continue
+          }
           if (typeof value === "boolean") {
             value = +value
           }

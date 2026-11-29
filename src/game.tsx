@@ -14,6 +14,9 @@ import { GomokuAiOne } from "./core/gomokuAiOne"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
 import { pairs, positionToString } from "./utils"
+import { useSystemDark } from "./lib/useSystemDark"
+
+type Theme = "system" | "light" | "dark"
 
 export function Game(prop: {
   config: GomokuConfig
@@ -31,7 +34,12 @@ export function Game(prop: {
       importError = e.message
     }
     return {
-      dark: !!+config.dark,
+      // Without a dark URL parameter, follow the system theme
+      theme: (config.dark === undefined
+        ? "system"
+        : !!+config.dark
+          ? "dark"
+          : "light") as Theme,
       engine: config.engine,
       secondEngine: config.secondEngine,
       versus: config.versus,
@@ -52,8 +60,10 @@ export function Game(prop: {
   }
 
   /** /\ css dark theme management /\ */
+  let systemDark = useSystemDark()
+  let dark = state.theme === "system" ? systemDark : state.theme === "dark"
   React.useLayoutEffect(() => {
-    if (state.dark) {
+    if (dark) {
       document.documentElement.classList.add("dark")
     } else {
       document.documentElement.classList.remove("dark")
@@ -72,7 +82,7 @@ export function Game(prop: {
       --second-highlight-color: #${playerTwoHighlightColor || "0F0"};
     }
   `)
-  }, [state.dark])
+  }, [dark])
   /** \/ css dark theme management \/ */
 
   React.useLayoutEffect(() => {
@@ -287,7 +297,7 @@ export function Game(prop: {
     : [...BOARD_SIZE_OPTIONS, state.size].sort((a, b) => a - b)
 
   let handleThemeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setState((state) => ({ ...state, dark: event.target.value === "dark" }))
+    setState((state) => ({ ...state, theme: event.target.value as Theme }))
   }
 
   let handleKeyDown =
@@ -414,10 +424,8 @@ export function Game(prop: {
           </div>
           <div>
             Theme:{" "}
-            <select
-              onChange={handleThemeChange}
-              value={state.dark ? "dark" : "light"}
-            >
+            <select onChange={handleThemeChange} value={state.theme}>
+              <option value="system">System</option>
               <option value="light">Light</option>
               <option value="dark">Dark</option>
             </select>
@@ -427,7 +435,12 @@ export function Game(prop: {
               propertyNameArray={"versus engine secondEngine size dark".split(
                 " ",
               )}
-              targetObject={state}
+              targetObject={{
+                ...state,
+                // undefined removes the parameter, to follow the system theme
+                dark:
+                  state.theme === "system" ? undefined : state.theme === "dark",
+              }}
               text="Export config to URL"
             />
           </div>

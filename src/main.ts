@@ -18,7 +18,8 @@ function getConfig(location: Location) {
     secondEngine: () => "same",
     size: () => DEFAULT_BOARD_SIZE,
     maximumThinkingTime: () => 2_000,
-    dark: () => false,
+    // undefined: follow the system theme
+    dark: () => undefined,
     verbose: () => false,
     playerColors: () => "000:fff",
     highlightColors: () => "0f0:0f0",

@@ -69,7 +69,8 @@ export interface GomokuConfig {
   /** the width and height of the board, between 5 and 26 */
   size: number
   maximumThinkingTime: number
-  dark: boolean
+  /** undefined to follow the system theme */
+  dark: boolean | number | undefined
   verbose: boolean
   playerColors: string
   highlightColors: string
