@@ -21,6 +21,7 @@ import { GomokuAiOne } from "./core/gomokuAiOne"
 import { HorizontalScoreBar } from "./components/HorizontalScoreBar/HorizontalScoreBar"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
+import { loadSavedGame, saveGame } from "./persistence"
 import { pairs, pickRandom, positionToString } from "./utils"
 import { useSystemDark } from "./lib/useSystemDark"
 
@@ -33,13 +34,33 @@ export function Game(prop: {
   let { config, styleSheet } = prop
   /** /\ state /\ */
   let [state, setState] = useState(() => {
-    let size = parseBoardSize(config.size)
-    let moveHistory: Position[] = []
+    // Resume the game saved in localStorage, unless the URL gives a game. The
+    // other URL parameters take precedence over the saved values.
+    let urlParameters = new URLSearchParams(location.search)
+    let fromUrl = (key: string) => urlParameters.has(key)
+    let saved = fromUrl("game") ? null : loadSavedGame()
+    if (
+      saved &&
+      fromUrl("size") &&
+      parseBoardSize(config.size) !== saved.size
+    ) {
+      saved = null // the saved game does not fit the board asked for
+    }
+    let resume = <T,>(
+      key: string,
+      configValue: T,
+      savedValue: T | undefined,
+    ) => (saved && !fromUrl(key) ? (savedValue as T) : configValue)
+
+    let size = saved?.size ?? parseBoardSize(config.size)
+    let moveHistory: Position[] = saved?.moveHistory ?? []
     let importError = ""
-    try {
-      moveHistory = importGame(config.game, size)
-    } catch (e: any) {
-      importError = e.message
+    if (!saved) {
+      try {
+        moveHistory = importGame(config.game, size)
+      } catch (e: any) {
+        importError = e.message
+      }
     }
     return {
       // Without a dark URL parameter, follow the system theme
@@ -48,9 +69,13 @@ export function Game(prop: {
         : !!+config.dark
           ? "dark"
           : "light") as Theme,
-      engine: config.engine,
-      secondEngine: config.secondEngine,
-      versus: config.versus,
+      engine: resume("engine", config.engine, saved?.engine),
+      secondEngine: resume(
+        "secondEngine",
+        config.secondEngine,
+        saved?.secondEngine,
+      ),
+      versus: resume("versus", config.versus, saved?.versus),
       size,
       moveNumbers: !!+config.moveNumbers,
       moveHistory,
@@ -64,6 +89,17 @@ export function Game(prop: {
     }
   })
   /** \/ state \/ */
+
+  useEffect(() => {
+    let { size, versus, engine, secondEngine, moveHistory } = state
+    saveGame({ size, versus, engine, secondEngine, moveHistory })
+  }, [
+    state.size,
+    state.versus,
+    state.engine,
+    state.secondEngine,
+    state.moveHistory,
+  ])
 
   const stop = () => {
     setState((state) => ({
