@@ -21,6 +21,7 @@ function getConfig(location: Location) {
     // undefined: follow the system theme
     dark: () => undefined,
     verbose: () => false,
+    moveNumbers: () => false,
     playerColors: () => "000:fff",
     highlightColors: () => "0f0:0f0",
     game: () => "",

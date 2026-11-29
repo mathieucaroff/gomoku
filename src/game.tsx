@@ -44,6 +44,7 @@ export function Game(prop: {
       secondEngine: config.secondEngine,
       versus: config.versus,
       size,
+      moveNumbers: !!+config.moveNumbers,
       moveHistory,
       importExportGame: importError ? config.game : exportGame(moveHistory),
       importError,
@@ -93,6 +94,11 @@ export function Game(prop: {
 
   /** /\ reusable variables /\ */
   let board = getBoard(state.moveHistory, state.size)
+  // moveNumberGrid[y][x] is the 1-based number of the move played at (x, y)
+  let moveNumberGrid = board.map((row) => row.map(() => 0))
+  state.moveHistory.forEach(({ x, y }, k) => {
+    moveNumberGrid[y][x] = k + 1
+  })
   let turn = ((state.moveHistory.length % 2) + 1) as Turn
   let moveCount = Math.ceil(state.moveHistory.length / 2)
   // Against the AI, undo goes back to the previous position where it is the
@@ -422,6 +428,19 @@ export function Game(prop: {
             </select>
           </div>
           <div>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.moveNumbers}
+                onChange={(event) => {
+                  let moveNumbers = event.target.checked
+                  setState((state) => ({ ...state, moveNumbers }))
+                }}
+              />{" "}
+              Move numbers
+            </label>
+          </div>
+          <div>
             Theme:{" "}
             <select onChange={handleThemeChange} value={state.theme}>
               <option value="system">System</option>
@@ -431,9 +450,14 @@ export function Game(prop: {
           </div>
           <div>
             <UrlExportButton
-              propertyNameArray={"versus engine secondEngine size dark".split(
-                " ",
-              )}
+              propertyNameArray={[
+                "versus",
+                "engine",
+                "secondEngine",
+                "size",
+                "dark",
+                "moveNumbers",
+              ]}
               targetObject={{
                 ...state,
                 // undefined removes the parameter, to follow the system theme
@@ -639,6 +663,9 @@ export function Game(prop: {
                           : ""
                       }
                       value={value}
+                      label={
+                        state.moveNumbers ? moveNumberGrid[y][x] : undefined
+                      }
                       position={{ x, y }}
                     />
                   </td>

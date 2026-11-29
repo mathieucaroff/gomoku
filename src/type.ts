@@ -72,6 +72,7 @@ export interface GomokuConfig {
   /** undefined to follow the system theme */
   dark: boolean | number | undefined
   verbose: boolean
+  moveNumbers: boolean | number
   playerColors: string
   highlightColors: string
   game: string

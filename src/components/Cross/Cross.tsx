@@ -13,6 +13,8 @@ export type CrossProp = {
   playable?: boolean
   className?: string
   textual?: boolean
+  /** text shown on a stone, such as its move number */
+  label?: React.ReactNode
 }
 
 export function Cross(props: CrossProp): React.ReactElement {
@@ -23,6 +25,7 @@ export function Cross(props: CrossProp): React.ReactElement {
     disabled,
     playable = true,
     textual,
+    label,
     onClick,
     onKeyDown,
   } = props
@@ -34,7 +37,7 @@ export function Cross(props: CrossProp): React.ReactElement {
       onClick={position && onClick?.(position)}
       onKeyDown={position && onKeyDown?.(position)}
     >
-      {["+", "", ""][value]}
+      {value === 0 ? "+" : label}
     </button>
   )
   if (textual) {

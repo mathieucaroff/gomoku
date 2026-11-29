@@ -183,6 +183,15 @@ table.board td {
 table.board .cross {
     width: var(--cross-side);
     height: var(--cross-side);
+    padding: 0;
+    font-size: calc(var(--cross-side) * 0.4);
+}
+/* move numbers, in the color of the other player to stand out */
+table.board .cross--1 {
+    color: var(--second-color);
+}
+table.board .cross--2 {
+    color: var(--first-color);
 }
 table.board th {
     height: var(--board-th-height);
