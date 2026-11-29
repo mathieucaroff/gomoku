@@ -51,7 +51,6 @@ export function Game(prop: {
       versus: "humanHuman",
     }))
   }
-  window.stop = stop
 
   /** /\ css dark theme management /\ */
   React.useLayoutEffect(() => {
