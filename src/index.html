@@ -6,12 +6,18 @@
     <title>Gomoku</title>
     <script>
         // Add the tag "dark" class right at the beginning of the loading of the
-        // page to avoid a white flash. Without a dark URL parameter, follow the
-        // system theme.
+        // page to avoid a white flash. Without a dark URL parameter, use the
+        // saved theme, or follow the system theme.
         var darkParameter = new URLSearchParams(location.search).get("dark")
-        var dark = darkParameter === null
-            ? matchMedia("(prefers-color-scheme: dark)").matches
-            : darkParameter === "" || !!+darkParameter
+        var savedTheme
+        try {
+            savedTheme = JSON.parse(localStorage.getItem("gomoku.preferences")).theme
+        } catch (e) {}
+        var dark = darkParameter !== null
+            ? darkParameter === "" || !!+darkParameter
+            : savedTheme === "light" || savedTheme === "dark"
+            ? savedTheme === "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
         if (dark) {
             document.documentElement.classList.add("dark")
         }

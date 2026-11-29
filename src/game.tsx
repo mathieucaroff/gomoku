@@ -21,7 +21,12 @@ import { evaluate } from "./core/evaluate"
 import { HorizontalScoreBar } from "./components/HorizontalScoreBar/HorizontalScoreBar"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
-import { loadSavedGame, saveGame } from "./persistence"
+import {
+  loadPreferences,
+  loadSavedGame,
+  savePreferences,
+  saveGame,
+} from "./persistence"
 import { pairs, pickRandom, positionToString } from "./utils"
 import { useSystemDark } from "./lib/useSystemDark"
 
@@ -39,6 +44,8 @@ export function Game(prop: {
     let urlParameters = new URLSearchParams(location.search)
     let fromUrl = (key: string) => urlParameters.has(key)
     let saved = fromUrl("game") ? null : loadSavedGame()
+    // URL parameters take precedence over the saved preferences too
+    let preferences = loadPreferences()
     if (
       saved &&
       fromUrl("size") &&
@@ -65,7 +72,7 @@ export function Game(prop: {
     return {
       // Without a dark URL parameter, follow the system theme
       theme: (config.dark === undefined
-        ? "system"
+        ? (preferences.theme ?? "system")
         : !!+config.dark
           ? "dark"
           : "light") as Theme,
@@ -77,7 +84,9 @@ export function Game(prop: {
       ),
       versus: resume("versus", config.versus, saved?.versus),
       size,
-      moveNumbers: !!+config.moveNumbers,
+      moveNumbers: fromUrl("moveNumbers")
+        ? !!+config.moveNumbers
+        : (preferences.moveNumbers ?? false),
       moveHistory,
       // The number of moves shown when replaying; null follows the game
       viewLength: null as number | null,
@@ -396,7 +405,11 @@ export function Game(prop: {
     : [...BOARD_SIZE_OPTIONS, state.size].sort((a, b) => a - b)
 
   let handleThemeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setState((state) => ({ ...state, theme: event.target.value as Theme }))
+    let theme = event.target.value as Theme
+    // Preferences are only saved when changed here: a URL parameter only
+    // applies to the visit
+    savePreferences({ theme })
+    setState((state) => ({ ...state, theme }))
   }
 
   let handleKeyDown =
@@ -544,6 +557,7 @@ export function Game(prop: {
                 checked={state.moveNumbers}
                 onChange={(event) => {
                   let moveNumbers = event.target.checked
+                  savePreferences({ moveNumbers })
                   setState((state) => ({ ...state, moveNumbers }))
                 }}
               />{" "}

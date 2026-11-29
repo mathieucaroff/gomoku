@@ -53,3 +53,39 @@ export function saveGame(savedGame: SavedGame) {
     // storage unavailable or full: the game is just not saved
   }
 }
+
+const PREFERENCES_KEY = "gomoku.preferences"
+
+export interface Preferences {
+  theme: "system" | "light" | "dark"
+  moveNumbers: boolean
+}
+
+/** The saved preferences, each one only if it is valid */
+export function loadPreferences(): Partial<Preferences> {
+  try {
+    let saved = JSON.parse(localStorage.getItem(PREFERENCES_KEY) ?? "{}")
+    let preferences: Partial<Preferences> = {}
+    if (["system", "light", "dark"].includes(saved.theme)) {
+      preferences.theme = saved.theme
+    }
+    if (typeof saved.moveNumbers === "boolean") {
+      preferences.moveNumbers = saved.moveNumbers
+    }
+    return preferences
+  } catch {
+    return {}
+  }
+}
+
+/** Save the given preferences, keeping the other saved ones */
+export function savePreferences(preferences: Partial<Preferences>) {
+  try {
+    localStorage.setItem(
+      PREFERENCES_KEY,
+      JSON.stringify({ ...loadPreferences(), ...preferences }),
+    )
+  } catch {
+    // storage unavailable or full: the preferences are just not saved
+  }
+}
