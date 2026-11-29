@@ -704,8 +704,9 @@ export function Game(prop: {
             </div>
             <div>
               <UrlExportButton
-                propertyNameArray={["game"]}
-                targetObject={{ game: state.moveHistory }}
+                // The size is needed to read the game back on the same board
+                propertyNameArray={["game", "size"]}
+                targetObject={{ game: state.moveHistory, size: state.size }}
                 text="Export to URL"
                 transform={{
                   game: (moveHistory) =>
