@@ -93,6 +93,16 @@ table.board .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
 .cross--highlight {
     border-color: var(--highlight-color);
 }
+/* a stone shown in a sentence, such as the history */
+.cross--textual {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.9em;
+    height: 0.9em;
+    vertical-align: -0.1em;
+    border: 1px solid #888;
+}
+
 /* the move suggested by the Hint button */
 table.board.board--turn-1 .cross--hint {
     background-color: var(--first-color);

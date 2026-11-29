@@ -29,7 +29,17 @@ export function Cross(props: CrossProp): React.ReactElement {
     onClick,
     onKeyDown,
   } = props
-  let button = (
+  if (textual) {
+    // a stone shown in a sentence: not interactive
+    return (
+      <span
+        role="img"
+        aria-label={["empty", "first player", "second player"][value]}
+        className={`cross cross--${value} cross--textual ${className ?? ""}`}
+      />
+    )
+  }
+  return (
     <button
       disabled={disabled}
       aria-disabled={!playable || undefined}
@@ -40,10 +50,4 @@ export function Cross(props: CrossProp): React.ReactElement {
       {value === 0 ? "+" : label}
     </button>
   )
-  if (textual) {
-    return (
-      <span style={{ position: "relative", bottom: "0.3em" }}>{button}</span>
-    )
-  }
-  return button
 }
