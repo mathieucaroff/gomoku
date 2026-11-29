@@ -2,30 +2,32 @@
   "name": "gomoku",
   "version": "1.0.0",
   "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.4.0",
   "repository": {
     "url": "https://github.com/mathieucaroff/gomoku"
   },
   "scripts": {
-    "dev": "parcel src/index.html",
-    "build": "parcel build src/index.html",
-    "mcabuild": "parcel build src/index.html --public-url gomoku.d",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "check-knip": "knip --dependencies --exports --include files --reporter ./knip-reporter.ts",
+    "typecheck": "tsc --noEmit",
     "prettier": "prettier"
   },
   "dependencies": {
-    "lodash": "^4.17.21",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "lodash": "^4.18.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/lodash": "^4.14.202",
-    "@types/react": "^18.2.18",
-    "@types/react-dom": "^18.2.18",
-    "knip": "^3.8.4",
-    "parcel": "^2.10.3",
-    "prettier": "^2.7.1",
-    "process": "^0.11.10",
-    "typescript": "^4.7.4"
-  },
-  "packageManager": "yarn@1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610"
+    "@types/lodash": "^4.17.28",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "knip": "^6.49.0",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
 }

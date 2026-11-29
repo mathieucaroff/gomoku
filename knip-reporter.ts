@@ -1,12 +1,32 @@
-import { ReporterOptions } from "knip"
-import { ISSUE_TYPE_TITLE } from "knip/dist/constants"
-import { Issue, IssueRecords } from "knip/dist/types/issues"
+import type { Issue, IssueRecords, IssueType, ReporterOptions } from "knip"
+
+// knip no longer exports its own title map, so it is reproduced here
+const ISSUE_TYPE_TITLE: Record<IssueType, string> = {
+  files: "Unused files",
+  subpaths: "Unused subpaths",
+  dependencies: "Unused dependencies",
+  devDependencies: "Unused devDependencies",
+  optionalPeerDependencies: "Referenced optional peerDependencies",
+  unlisted: "Unlisted dependencies",
+  binaries: "Unlisted binaries",
+  unresolved: "Unresolved imports",
+  exports: "Unused exports",
+  nsExports: "Exports in used namespace",
+  types: "Unused exported types",
+  nsTypes: "Exported types in used namespace",
+  enumMembers: "Unused exported enum members",
+  namespaceMembers: "Unused exported namespace members",
+  duplicates: "Duplicate exports",
+  catalog: "Unused catalog entries",
+  catalogReferences: "Unresolved catalog references",
+  cycles: "Circular dependencies",
+}
 
 /** This file is used to customize the shape of the output of knip. */
 
 export default function (options: ReporterOptions) {
   Object.entries(ISSUE_TYPE_TITLE).forEach(([issueType, title]) => {
-    const key = issueType as keyof typeof ISSUE_TYPE_TITLE
+    const key = issueType as IssueType
     if (!options.report[key]) {
       return
     }
