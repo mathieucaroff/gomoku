@@ -94,6 +94,13 @@ export function Game(prop: {
       hintFor: null as Position[] | null,
       // The move history for which the game-over modal was closed
       modalClosedFor: null as Position[] | null,
+      // On touch screens, the square tapped once, which a second tap plays,
+      // and the move history and shown length it was tapped for
+      pending: null as {
+        position: Position
+        forHistory: Position[]
+        forLength: number
+      } | null,
       hint: null as Position | null,
       importExportGame: importError ? config.game : exportGame(moveHistory),
       importError,
@@ -518,6 +525,40 @@ export function Game(prop: {
   }
   /** \/ handlers \/ */
 
+  // On touch screens, where squares are small and there is no hover
+  // preview, a first tap shows the stone and a second tap plays it.
+  // Mouse clicks and the keyboard play at once.
+  let pending =
+    state.pending &&
+    state.pending.forHistory === state.moveHistory &&
+    state.pending.forLength === shownLength
+      ? state.pending.position
+      : null
+  let lastPointerTypeRef = useRef("mouse")
+  let handleBoardClick =
+    (position: Position) => (event: React.MouseEvent<HTMLButtonElement>) => {
+      // event.detail is 0 for a click from the keyboard
+      let pointerType =
+        (event.nativeEvent as PointerEvent).pointerType ||
+        lastPointerTypeRef.current
+      let isTouch = event.detail !== 0 && ["touch", "pen"].includes(pointerType)
+      let isSecondTap = pending?.x === position.x && pending?.y === position.y
+      if (isTouch && !isSecondTap) {
+        if (isHumanTurn && shownBoard[position.y][position.x] === 0) {
+          setState((state) => ({
+            ...state,
+            pending: {
+              position,
+              forHistory: state.moveHistory,
+              forLength: shownLength,
+            },
+          }))
+        }
+        return
+      }
+      handlePlay(position)()
+    }
+
   /** /\ keyboard shortcuts /\ */
   // The listener is added once; it calls the handlers of the latest render.
   let shortcutRef = useRef({ handleUndo, showPosition, shownLength })
@@ -577,7 +618,7 @@ export function Game(prop: {
   /** \/ screen reader announcement \/ */
 
   return (
-    <div className="field">
+    <div className="field layout">
       <div className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </div>
@@ -753,6 +794,9 @@ export function Game(prop: {
             ) : null}
           </p>
           <p style={{ color: "red" }}>{state.importError}</p>
+          <p className="touch-help">
+            Tap a square to see your stone there, tap it again to play.
+          </p>
           <p className="shortcuts">
             Keyboard: <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>[</kbd>{" "}
             <kbd>]</kbd> previous / next move, arrow keys to move on the board,{" "}
@@ -877,7 +921,13 @@ export function Game(prop: {
           </div>
         </div>
       </div>
-      <table className={`board board--turn-${shownTurn}`} aria-label="Board">
+      <table
+        className={`board board--turn-${shownTurn}`}
+        aria-label="Board"
+        onPointerDown={(event) => {
+          lastPointerTypeRef.current = event.pointerType
+        }}
+      >
         <thead>
           <tr>
             <td colSpan={state.size + 2} style={{ padding: "0" }}>
@@ -910,13 +960,16 @@ export function Game(prop: {
                   <td key={x}>
                     <Cross
                       onKeyDown={handleKeyDown}
-                      onClick={({ x, y }) => handlePlay({ x, y })}
+                      onClick={handleBoardClick}
                       disabled={disableBoardCrosses}
                       playable={isHumanTurn && value === 0}
                       className={
                         (isLastMove ? "cross--highlight " : "") +
                         (isWinning ? "cross--winning " : "") +
-                        (isHint ? "cross--hint" : "")
+                        (isHint ? "cross--hint " : "") +
+                        (pending?.x === x && pending?.y === y
+                          ? "cross--pending"
+                          : "")
                       }
                       ariaLabel={ariaLabel}
                       value={value}

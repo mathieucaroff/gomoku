@@ -5,7 +5,9 @@ import { STONE_NAME } from "../../utils"
 export type CrossProp = {
   position?: { x: number; y: number }
   value: 0 | 1 | 2
-  onClick?: (position: Position) => () => void
+  onClick?: (
+    position: Position,
+  ) => (event: React.MouseEvent<HTMLButtonElement>) => void
   onKeyDown?: (
     position: Position,
   ) => (event: React.KeyboardEvent<HTMLButtonElement>) => void

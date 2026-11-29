@@ -93,18 +93,45 @@ html.dark .cross--2 {
 table.board .cross:enabled:not([aria-disabled]) {
     cursor: pointer;
 }
-/* preview of the stone about to be placed */
+/* preview of the stone about to be placed: on keyboard focus, after a first
+   tap on touch screens, and on hover where there is one (on touch screens,
+   :hover sticks to the last tapped square) */
 table.board.board--turn-1
-    .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+    .cross--0:enabled:not([aria-disabled]):is(:focus-visible, .cross--pending) {
     background-color: var(--first-color);
 }
 table.board.board--turn-2
-    .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+    .cross--0:enabled:not([aria-disabled]):is(:focus-visible, .cross--pending) {
     background-color: var(--second-color);
 }
-table.board .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+table.board
+    .cross--0:enabled:not([aria-disabled]):is(:focus-visible, .cross--pending) {
     opacity: 0.5;
     color: transparent;
+}
+@media (hover: hover) {
+    table.board.board--turn-1 .cross--0:enabled:not([aria-disabled]):hover {
+        background-color: var(--first-color);
+    }
+    table.board.board--turn-2 .cross--0:enabled:not([aria-disabled]):hover {
+        background-color: var(--second-color);
+    }
+    table.board .cross--0:enabled:not([aria-disabled]):hover {
+        opacity: 0.5;
+        color: transparent;
+    }
+}
+/* the browser tap highlight would hide the preview of the tapped square */
+table.board .cross {
+    -webkit-tap-highlight-color: transparent;
+}
+/* the square tapped once, which a second tap plays */
+table.board .cross.cross--pending {
+    position: relative;
+    z-index: 1;
+    opacity: 0.7;
+    outline: 2px solid var(--foreground-color);
+    outline-offset: 1px;
 }
 /* specific enough to beat the border of html.dark button */
 table.board .cross.cross--highlight {
@@ -345,4 +372,74 @@ kbd {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+}
+
+/* Touch screens: explain the two taps; the keyboard shortcuts matter less */
+.touch-help {
+    display: none;
+    max-width: 300px;
+}
+@media (hover: none) and (pointer: coarse) {
+    .touch-help {
+        display: block;
+    }
+    .shortcuts {
+        display: none;
+    }
+}
+
+/* Narrow screens, such as phones: the title, then the board across the whole
+   width, then the controls */
+@media (max-width: 800px) {
+    html {
+        width: auto;
+    }
+    body {
+        margin: 8px;
+    }
+    .layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    /* their children become items of .layout, so they can be reordered */
+    .layout > .general-info,
+    .layout > .general-info > .info {
+        display: contents;
+    }
+    .layout .no-link-decoration {
+        order: -2;
+    }
+    .layout h1 {
+        font-size: 36px;
+    }
+    .layout > table.board {
+        order: -1;
+        margin: 8px 0;
+    }
+    /* smaller, so it covers less of the score bar */
+    .github-corner svg {
+        width: 48px;
+        height: 48px;
+    }
+    .layout > .general-info > .field {
+        margin-top: 8px;
+    }
+    /* narrow coordinate columns, so the squares get as much room as possible:
+       n squares of side + 2px, and two headers of half a side */
+    :root {
+        --cross-side: min(
+            (100vw - 16px - 2px * var(--board-size)) / (var(--board-size) + 1),
+            60px
+        );
+    }
+    table.board th {
+        width: calc(var(--cross-side) / 2);
+        padding: 0;
+        font-size: 10px;
+    }
+}
+
+/* an empty error message would leave a gap */
+.layout p:empty {
+    display: none;
 }
