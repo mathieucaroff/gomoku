@@ -13,7 +13,6 @@ export type CrossProp = {
   playable?: boolean
   className?: string
   textual?: boolean
-  hover?: boolean
 }
 
 export function Cross(props: CrossProp): React.ReactElement {

@@ -60,9 +60,6 @@ a.no-link-decoration {
     border-color: #e3e3e3 #9a9a9a #9a9a9a #e3e3e3;
     color: black;
 }
-.cross--hover.cross--0 {
-    opacity: 0.5;
-}
 .cross--0 {
     border-color: var(--neutral-color);
     border-style: solid;
@@ -81,6 +78,17 @@ html.dark .cross--0 {
 }
 table.board .cross:enabled:not([aria-disabled]) {
     cursor: pointer;
+}
+/* preview of the stone about to be placed */
+table.board.board--turn-1 .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+    background-color: var(--first-color);
+}
+table.board.board--turn-2 .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+    background-color: var(--second-color);
+}
+table.board .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+    opacity: 0.5;
+    color: transparent;
 }
 .cross--highlight {
     border-color: var(--highlight-color);

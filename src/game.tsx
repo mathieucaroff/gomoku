@@ -47,7 +47,6 @@ export function Game(prop: {
       moveHistory,
       importExportGame: importError ? config.game : exportGame(moveHistory),
       importError,
-      hover: null as Position | null,
     }
   })
   /** \/ state \/ */
@@ -612,7 +611,7 @@ export function Game(prop: {
           </div>
         </div>
       </div>
-      <table className="board">
+      <table className={`board board--turn-${turn}`}>
         <thead>
           {/* <tr>
             <td colSpan={(board[0]?.length ?? 0) + 2} style={{ padding: "0" }}>
@@ -635,14 +634,9 @@ export function Game(prop: {
                       disabled={disableBoardCrosses}
                       playable={isHumanTurn && value === 0}
                       className={
-                        (lastPlay.x === x && lastPlay.y === y
-                          ? "cross--highlight "
-                          : "") +
-                        (state.hover &&
-                        state.hover.x === x &&
-                        state.hover.y === y
-                          ? "cross--hover "
-                          : "")
+                        lastPlay.x === x && lastPlay.y === y
+                          ? "cross--highlight"
+                          : ""
                       }
                       value={value}
                       position={{ x, y }}
