@@ -27,7 +27,7 @@ import {
   savePreferences,
   saveGame,
 } from "./persistence"
-import { pairs, pickRandom, positionToString } from "./utils"
+import { pairs, pickRandom, positionToString, STONE_NAME } from "./utils"
 import { useSystemDark } from "./lib/useSystemDark"
 
 type Theme = "system" | "light" | "dark"
@@ -554,8 +554,33 @@ export function Game(prop: {
   }, [])
   /** \/ keyboard shortcuts \/ */
 
+  /** /\ screen reader announcement /\ */
+  // Read by screen readers whenever it changes: the last move shown, the end
+  // of the game and the hint
+  let announcement = ""
+  if (shownLength > 0) {
+    let lastColor = ((shownLength - 1) % 2) + 1
+    let where = positionToString(shownHistory[shownLength - 1])
+    announcement = isReplaying
+      ? `Showing move ${shownLength} of ${state.moveHistory.length}: ${STONE_NAME[lastColor]} at ${where}.`
+      : `Move ${shownLength}: ${STONE_NAME[lastColor]} at ${where}.`
+    if (shownWinningLines.length > 0) {
+      let winner = STONE_NAME[lastColor]
+      announcement += ` ${winner[0].toUpperCase()}${winner.slice(1)} wins.`
+    } else if (draw && !isReplaying) {
+      announcement += " Draw, nobody can win any more."
+    }
+  }
+  if (hintIsCurrent && state.hint) {
+    announcement += ` Hint: ${positionToString(state.hint)}.`
+  }
+  /** \/ screen reader announcement \/ */
+
   return (
     <div className="field">
+      <div className="visually-hidden" role="status" aria-live="polite">
+        {announcement}
+      </div>
       <div className="general-info">
         <div className="info">
           <a className="no-link-decoration" href="/">
@@ -852,7 +877,7 @@ export function Game(prop: {
           </div>
         </div>
       </div>
-      <table className={`board board--turn-${shownTurn}`}>
+      <table className={`board board--turn-${shownTurn}`} aria-label="Board">
         <thead>
           <tr>
             <td colSpan={state.size + 2} style={{ padding: "0" }}>
@@ -866,6 +891,21 @@ export function Game(prop: {
             <tr key={y}>
               <th>{y + 1}</th>
               {row.map((value, x) => {
+                let isLastMove = lastPlay.x === x && lastPlay.y === y
+                let isWinning = winningGrid[y][x]
+                let isHint =
+                  hintIsCurrent && state.hint?.x === x && state.hint?.y === y
+                // e.g. "J10, black, move 1, last move"
+                let ariaLabel = [
+                  positionToString({ x, y }),
+                  STONE_NAME[value],
+                  value !== 0 && `move ${moveNumberGrid[y][x]}`,
+                  isLastMove && "last move",
+                  isWinning && "winning line",
+                  isHint && "hint",
+                ]
+                  .filter(Boolean)
+                  .join(", ")
                 return (
                   <td key={x}>
                     <Cross
@@ -874,16 +914,11 @@ export function Game(prop: {
                       disabled={disableBoardCrosses}
                       playable={isHumanTurn && value === 0}
                       className={
-                        (lastPlay.x === x && lastPlay.y === y
-                          ? "cross--highlight "
-                          : "") +
-                        (winningGrid[y][x] ? "cross--winning " : "") +
-                        (hintIsCurrent &&
-                        state.hint?.x === x &&
-                        state.hint?.y === y
-                          ? "cross--hint"
-                          : "")
+                        (isLastMove ? "cross--highlight " : "") +
+                        (isWinning ? "cross--winning " : "") +
+                        (isHint ? "cross--hint" : "")
                       }
+                      ariaLabel={ariaLabel}
                       value={value}
                       label={
                         state.moveNumbers ? moveNumberGrid[y][x] : undefined

@@ -1,5 +1,11 @@
 import { Position } from "./type"
 
+/**
+ * How the stones are named for screen readers, whatever their displayed
+ * colors: in gomoku, black plays first.
+ */
+export const STONE_NAME = ["empty", "black", "white"] as const
+
 export function pairs<T>(array: T[]): [T, T][] {
   let result: [T, T][] = []
   array.forEach((v, k) => {

@@ -1,5 +1,6 @@
-import React, { useState } from "react"
+import React from "react"
 import { Position } from "../../type"
+import { STONE_NAME } from "../../utils"
 
 export type CrossProp = {
   position?: { x: number; y: number }
@@ -15,6 +16,8 @@ export type CrossProp = {
   textual?: boolean
   /** text shown on a stone, such as its move number */
   label?: React.ReactNode
+  /** what screen readers say for the square, e.g. "H8, empty" */
+  ariaLabel?: string
 }
 
 export function Cross(props: CrossProp): React.ReactElement {
@@ -26,6 +29,7 @@ export function Cross(props: CrossProp): React.ReactElement {
     playable = true,
     textual,
     label,
+    ariaLabel,
     onClick,
     onKeyDown,
   } = props
@@ -34,7 +38,7 @@ export function Cross(props: CrossProp): React.ReactElement {
     return (
       <span
         role="img"
-        aria-label={["empty", "first player", "second player"][value]}
+        aria-label={STONE_NAME[value]}
         className={`cross cross--${value} cross--textual ${className ?? ""}`}
       />
     )
@@ -43,6 +47,7 @@ export function Cross(props: CrossProp): React.ReactElement {
     <button
       disabled={disabled}
       aria-disabled={!playable || undefined}
+      aria-label={ariaLabel}
       className={`cross cross--${value} ${className ?? ""}`}
       onClick={position && onClick?.(position)}
       onKeyDown={position && onKeyDown?.(position)}
