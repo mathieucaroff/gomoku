@@ -9,24 +9,70 @@ import { ensureSpacelessURL, resolveSearch } from "./lib/urlParameter"
 
 import { DEFAULT_BOARD_SIZE } from "./board"
 import "./style.css"
-import { GomokuConfig, Versus } from "./type"
+import { ENGINE_ARRAY, GomokuConfig, Versus, VERSUS_ARRAY } from "./type"
 
-function getConfig(location: Location) {
+const defaultConfig: GomokuConfig = {
+  engine: "basicOne",
+  versus: "humanAi",
+  secondEngine: "same",
+  size: DEFAULT_BOARD_SIZE,
+  maximumThinkingTime: 2_000,
+  // undefined: follow the system theme
+  dark: undefined,
+  verbose: false,
+  moveNumbers: false,
+  playerColors: "000:fff",
+  highlightColors: "0f0:0f0",
+  game: "",
+}
+
+function getConfig(location: Location): GomokuConfig {
   let config = resolveSearch<GomokuConfig>(location, {
-    engine: () => "basicOne",
-    versus: () => "humanAi" as Versus,
-    secondEngine: () => "same",
-    size: () => DEFAULT_BOARD_SIZE,
-    maximumThinkingTime: () => 2_000,
-    // undefined: follow the system theme
-    dark: () => undefined,
-    verbose: () => false,
-    moveNumbers: () => false,
-    playerColors: () => "000:fff",
-    highlightColors: () => "0f0:0f0",
-    game: () => "",
+    ...(Object.fromEntries(
+      Object.entries(defaultConfig).map(([key, value]) => [key, () => value]),
+    ) as any),
   })
-  return config
+
+  // Replace invalid URL values with the default ones, rather than crashing
+  let raw = new URLSearchParams(location.search)
+  let checked = <K extends keyof GomokuConfig>(
+    key: K,
+    isValid: (value: unknown) => boolean,
+    value: unknown = config[key],
+  ): GomokuConfig[K] => {
+    if (isValid(value)) {
+      return value as GomokuConfig[K]
+    }
+    console.warn(`Invalid URL parameter ${key}=${raw.get(key)}, ignored`)
+    return defaultConfig[key]
+  }
+  // Text parameters are read as is: resolveSearch turns "000" into 0
+  let text = (key: keyof GomokuConfig) =>
+    raw.has(key) ? raw.get(key) : defaultConfig[key]
+  let isColorList = (value: unknown) =>
+    typeof value === "string" && /^[0-9a-f]{3,8}(:[0-9a-f]{3,8})?$/i.test(value)
+
+  return {
+    ...config,
+    engine: checked("engine", (v) => ENGINE_ARRAY.includes(v as any)),
+    secondEngine: checked(
+      "secondEngine",
+      (v) => v === "same" || ENGINE_ARRAY.includes(v as any),
+    ),
+    versus: checked("versus", (v) => VERSUS_ARRAY.includes(v as Versus)),
+    maximumThinkingTime: checked(
+      "maximumThinkingTime",
+      (v) => typeof v === "number" && v > 0 && Number.isFinite(v),
+    ),
+    playerColors: checked("playerColors", isColorList, text("playerColors")),
+    highlightColors: checked(
+      "highlightColors",
+      isColorList,
+      text("highlightColors"),
+    ),
+    // an empty game= parameter means no move
+    game: checked("game", (v) => typeof v === "string", text("game") ?? ""),
+  }
 }
 
 async function main() {

@@ -1,5 +1,5 @@
 import { exportGame, importGame } from "./exportImport"
-import { Engine, Position, Versus } from "./type"
+import { Engine, ENGINE_ARRAY, Position, Versus, VERSUS_ARRAY } from "./type"
 
 const STORAGE_KEY = "gomoku.game"
 
@@ -10,15 +10,6 @@ export interface SavedGame {
   secondEngine: "same" | Engine
   moveHistory: Position[]
 }
-
-const versusArray: Versus[] = ["humanAi", "aiHuman", "humanHuman", "aiAi"]
-const engineArray: Engine[] = [
-  "basicOne",
-  "basicTwo",
-  "pvsOne",
-  "pvsTwo",
-  "defensiveOne",
-]
 
 /** The game saved in localStorage, or null if there is none or it is invalid */
 export function loadSavedGame(): SavedGame | null {
@@ -31,9 +22,9 @@ export function loadSavedGame(): SavedGame | null {
     let { size, versus, engine, secondEngine, game } = saved
     if (
       typeof size !== "number" ||
-      !versusArray.includes(versus) ||
-      !engineArray.includes(engine) ||
-      (secondEngine !== "same" && !engineArray.includes(secondEngine)) ||
+      !VERSUS_ARRAY.includes(versus) ||
+      !ENGINE_ARRAY.includes(engine) ||
+      (secondEngine !== "same" && !ENGINE_ARRAY.includes(secondEngine)) ||
       typeof game !== "string"
     ) {
       return null

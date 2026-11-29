@@ -18,10 +18,22 @@ export type Move = Position & { potential: number }
 
 export type PotentialGrid = number[][][]
 
-export type Engine =
-  "basicOne" | "basicTwo" | "pvsOne" | "pvsTwo" | "defensiveOne"
+export const ENGINE_ARRAY = [
+  "basicOne",
+  "basicTwo",
+  "pvsOne",
+  "pvsTwo",
+  "defensiveOne",
+] as const
+export type Engine = (typeof ENGINE_ARRAY)[number]
 
-export type Versus = "humanAi" | "aiHuman" | "humanHuman" | "aiAi"
+export const VERSUS_ARRAY = [
+  "humanAi",
+  "aiHuman",
+  "humanHuman",
+  "aiAi",
+] as const
+export type Versus = (typeof VERSUS_ARRAY)[number]
 
 export interface GomokuEngine {
   getMove(remaining: () => number, beginning: number): GetMoveOutput
