@@ -14,10 +14,10 @@ import {
   findWinningLines,
   getBoard,
   getTurn,
+  isDraw,
   parseBoardSize,
 } from "./board"
 import { evaluate } from "./core/evaluate"
-import { GomokuAiOne } from "./core/gomokuAiOne"
 import { HorizontalScoreBar } from "./components/HorizontalScoreBar/HorizontalScoreBar"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
@@ -183,11 +183,9 @@ export function Game(prop: {
   // to 1 (first player winning)
   let score = evaluate(shownBoard, shownTurn)
 
-  let { gameover, moveArray } = new GomokuAiOne(
-    board,
-    turn,
-    state.moveHistory,
-  ).getMove()
+  let gameover = findWinningLines(board).length > 0
+  // nobody can complete a line of five any more
+  let draw = !gameover && isDraw(board)
   let disableBoardCrosses = shownWinningLines.length > 0
   let lastPlay: Partial<Position> = shownHistory[shownLength - 1] ?? {}
   // Whether the human can play in the shown position
@@ -213,7 +211,7 @@ export function Game(prop: {
       Game Over, player {<Cross value={(3 - turn) as Turn} textual />} won in{" "}
       {Math.ceil(state.moveHistory.length / 2)} moves.
     </>
-  ) : moveArray.length === 0 ? (
+  ) : draw ? (
     <>Equality was reached after {moveCount} moves.</>
   ) : (
     <>
@@ -253,7 +251,7 @@ export function Game(prop: {
       state.versus === "aiAi" ||
       (state.versus === "humanAi" && turn === 2) ||
       (state.versus === "aiHuman" && turn === 1)
-    if (!isAiTurn || gameover) {
+    if (!isAiTurn || gameover || draw) {
       return
     }
 
@@ -379,7 +377,7 @@ export function Game(prop: {
 
   let handleSizeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     let size = +event.target.value
-    let inProgress = state.moveHistory.length > 0 && !gameover
+    let inProgress = state.moveHistory.length > 0 && !gameover && !draw
     if (inProgress && !confirm("Changing the board size starts a new game.")) {
       return
     }
@@ -601,7 +599,7 @@ export function Game(prop: {
           <div>
             <button
               disabled={
-                !isHumanTurn || gameover || isReplaying || hintIsCurrent
+                !isHumanTurn || gameover || draw || isReplaying || hintIsCurrent
               }
               title="Show the move the engine would play"
               onClick={() => {
@@ -624,7 +622,7 @@ export function Game(prop: {
               Stop
             </button>
           </div>
-          {(gameover || moveArray.length === 0) &&
+          {(gameover || draw) &&
             !isReplaying &&
             state.modalClosedFor !== state.moveHistory && (
               <Modal
@@ -665,7 +663,7 @@ export function Game(prop: {
             )}
           <p>
             {gameStatus}{" "}
-            {gameover || moveArray.length === 0 ? (
+            {gameover || draw ? (
               <button onClick={handlePlayAgain}>Play again</button>
             ) : null}
           </p>

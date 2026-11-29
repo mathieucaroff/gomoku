@@ -80,3 +80,36 @@ export function findWinningLines(board: Board): Position[] {
   }
   return result
 }
+
+/**
+ * Whether nobody can win any more: every line of five holds stones of both
+ * colors. Expects a board without a winning line.
+ */
+export function isDraw(board: Board): boolean {
+  let size = board.length
+  let directions = [
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [1, -1],
+  ]
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      for (let [dx, dy] of directions) {
+        let endX = x + 4 * dx
+        let endY = y + 4 * dy
+        if (endX < 0 || endX >= size || endY < 0 || endY >= size) {
+          continue
+        }
+        let colors = 0 // bit 1: first player, bit 2: second player
+        for (let k = 0; k < 5; k++) {
+          colors |= board[y + k * dy][x + k * dx]
+        }
+        if (colors !== 3) {
+          return false // this line can still be completed
+        }
+      }
+    }
+  }
+  return true
+}
