@@ -93,6 +93,23 @@ table.board .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
 .cross--highlight {
     border-color: var(--highlight-color);
 }
+/* the move suggested by the Hint button */
+table.board.board--turn-1 .cross--hint {
+    background-color: var(--first-color);
+}
+table.board.board--turn-2 .cross--hint {
+    background-color: var(--second-color);
+}
+table.board .cross--hint {
+    opacity: 0.6;
+    color: transparent;
+    animation: hint-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes hint-pulse {
+    from { box-shadow: 0 0 0 1px var(--highlight-color); }
+    to { box-shadow: 0 0 0 4px var(--highlight-color); }
+}
+
 /* the stones of the winning line of five */
 .cross--winning {
     /* above the neighbouring squares, so the glow is not covered */

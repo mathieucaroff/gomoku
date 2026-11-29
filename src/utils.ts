@@ -39,3 +39,7 @@ export function readableScore(score: number): string {
   text = text.replace(/^(-?)1(0+)/, (_m, a, b) => `${s(a)}${b.length}`)
   return text
 }
+
+export function pickRandom<T>(array: T[]): T {
+  return array[Math.floor(Math.random() * array.length)]
+}

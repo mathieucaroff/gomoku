@@ -8,7 +8,7 @@ import {
 import { Cross } from "./components/Cross/Cross"
 import { Modal } from "./components/Modal/Modal"
 import { UrlExportButton } from "./components/UrlExportButton/UrlExportButton"
-import type { AiRequest, AiResponse } from "./ai.worker"
+import { requestAiMove } from "./aiClient"
 import {
   BOARD_SIZE_OPTIONS,
   findWinningLines,
@@ -19,7 +19,7 @@ import {
 import { GomokuAiOne } from "./core/gomokuAiOne"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
-import { pairs, positionToString } from "./utils"
+import { pairs, pickRandom, positionToString } from "./utils"
 import { useSystemDark } from "./lib/useSystemDark"
 
 type Theme = "system" | "light" | "dark"
@@ -54,6 +54,9 @@ export function Game(prop: {
       moveHistory,
       // The number of moves shown when replaying; null follows the game
       viewLength: null as number | null,
+      // The move history for which a hint was asked, and the hint once known
+      hintFor: null as Position[] | null,
+      hint: null as Position | null,
       importExportGame: importError ? config.game : exportGame(moveHistory),
       importError,
     }
@@ -222,41 +225,32 @@ export function Game(prop: {
     }
 
     let requestMoveHistory = state.moveHistory
-    let worker = new Worker(new URL("./ai.worker.ts", import.meta.url), {
-      type: "module",
-    })
-    worker.onmessage = (event: MessageEvent<AiResponse>) => {
-      worker.terminate()
-      let { gameover, moveArray } = event.data
-      if (gameover || moveArray.length === 0) {
-        return
-      }
-      let { x, y } = moveArray[Math.floor(Math.random() * moveArray.length)]
-      setState((state) => {
-        if (state.moveHistory !== requestMoveHistory) {
-          return state // out of date
+    return requestAiMove(
+      {
+        engine,
+        size: state.size,
+        moveHistory: requestMoveHistory,
+        maximumThinkingTime: +config.maximumThinkingTime,
+        verbose: config.verbose,
+      },
+      ({ gameover, moveArray }) => {
+        if (gameover || moveArray.length === 0) {
+          return
         }
-        let moveHistory = [...state.moveHistory, { x, y }]
-        return {
-          ...state,
-          moveHistory,
-          importExportGame: exportGame(moveHistory),
-        }
-      })
-    }
-    worker.onerror = (event) => {
-      console.error("AI worker error:", event.message)
-    }
-    let request: AiRequest = {
-      engine,
-      size: state.size,
-      moveHistory: requestMoveHistory,
-      maximumThinkingTime: +config.maximumThinkingTime,
-      verbose: config.verbose,
-    }
-    worker.postMessage(request)
-
-    return () => worker.terminate()
+        let { x, y } = pickRandom(moveArray)
+        setState((state) => {
+          if (state.moveHistory !== requestMoveHistory) {
+            return state // out of date
+          }
+          let moveHistory = [...state.moveHistory, { x, y }]
+          return {
+            ...state,
+            moveHistory,
+            importExportGame: exportGame(moveHistory),
+          }
+        })
+      },
+    )
   }, [
     state.versus,
     state.engine,
@@ -265,6 +259,39 @@ export function Game(prop: {
     state.moveHistory,
   ])
   /** \/ play useEffect \/ */
+
+  /** /\ hint useEffect /\ */
+  // A hint is computed for the move history it was asked for, and is only
+  // shown while the game is still in that position.
+  let hintIsCurrent = state.hintFor === state.moveHistory && !isReplaying
+  let hintIsPending = hintIsCurrent && state.hint === null
+  useEffect(() => {
+    if (state.hintFor !== state.moveHistory) {
+      return
+    }
+    let requestMoveHistory = state.moveHistory
+    return requestAiMove(
+      {
+        engine: state.engine,
+        size: state.size,
+        moveHistory: requestMoveHistory,
+        maximumThinkingTime: +config.maximumThinkingTime,
+        verbose: config.verbose,
+      },
+      ({ moveArray }) => {
+        setState((state) => {
+          if (state.hintFor !== requestMoveHistory) {
+            return state // out of date
+          }
+          if (moveArray.length === 0) {
+            return { ...state, hintFor: null }
+          }
+          return { ...state, hint: pickRandom(moveArray) }
+        })
+      },
+    )
+  }, [state.hintFor, state.moveHistory])
+  /** \/ hint useEffect \/ */
 
   /** /\ auto scroll history */
   let historyBodyRef = useRef<HTMLTableElement>(null)
@@ -531,6 +558,23 @@ export function Game(prop: {
           </div>
           <div>
             <button
+              disabled={
+                !isHumanTurn || gameover || isReplaying || hintIsCurrent
+              }
+              title="Show the move the engine would play"
+              onClick={() => {
+                setState((state) => ({
+                  ...state,
+                  hintFor: state.moveHistory,
+                  hint: null,
+                }))
+              }}
+            >
+              {hintIsPending ? "Thinking..." : "Hint"}
+            </button>
+          </div>
+          <div>
+            <button
               disabled={state.versus !== "aiAi"}
               title="Interrupt the AI-AI game"
               onClick={stop}
@@ -751,7 +795,13 @@ export function Game(prop: {
                       className={
                         (lastPlay.x === x && lastPlay.y === y
                           ? "cross--highlight "
-                          : "") + (winningGrid[y][x] ? "cross--winning" : "")
+                          : "") +
+                        (winningGrid[y][x] ? "cross--winning " : "") +
+                        (hintIsCurrent &&
+                        state.hint?.x === x &&
+                        state.hint?.y === y
+                          ? "cross--hint"
+                          : "")
                       }
                       value={value}
                       label={
