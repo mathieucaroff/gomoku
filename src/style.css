@@ -5,27 +5,37 @@
        dynamically inserted. See the key-text `styleSheet.insertRule`. */
 
     --first-color: #000;
-    --second-color: #FFF;
+    --second-color: #fff;
     --neutral-color: #965;
 
-    --highlight-color: #0F0;
+    --highlight-color: #0f0;
 
     --foreground-color: #000000;
-    --background-color: #FFFFFF;
-    --board-color: #B87;
+    --background-color: #ffffff;
+    --board-color: #b87;
 
     /* Layout variables */
     /* --board-size is set from the game state; the two extra lines are the
        coordinate headers */
     --board-size: 19;
-    --cross-side: calc(min(98.7lvh / (var(--board-size) + 2), 98.7lvw / (var(--board-size) + 2), 60px) - 2px);
+    --cross-side: calc(
+        min(
+                98.7lvh / (var(--board-size) + 2),
+                98.7lvw / (var(--board-size) + 2),
+                60px
+            ) -
+            2px
+    );
     --board-th-height: 21px;
-    --board-height: calc(var(--board-size) * (var(--cross-side) + 2px) + 2 * var(--board-th-height));
+    --board-height: calc(
+        var(--board-size) * (var(--cross-side) + 2px) + 2 *
+            var(--board-th-height)
+    );
 }
 
 html {
     margin: 0 auto;
-    font-family: RobotoFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: RobotoFont, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--background-color);
     color: var(--foreground-color);
 }
@@ -46,8 +56,8 @@ h1 {
 
 /* a */
 a.no-link-decoration {
-  color: inherit;
-  text-decoration: inherit;
+    color: inherit;
+    text-decoration: inherit;
 }
 
 /* cross */
@@ -70,20 +80,24 @@ html.dark .cross--0 {
     border-style: solid;
     color: white;
 }
-.cross--1, html.dark .cross--1 {
+.cross--1,
+html.dark .cross--1 {
     background-color: var(--first-color);
 }
-.cross--2, html.dark .cross--2 {
+.cross--2,
+html.dark .cross--2 {
     background-color: var(--second-color);
 }
 table.board .cross:enabled:not([aria-disabled]) {
     cursor: pointer;
 }
 /* preview of the stone about to be placed */
-table.board.board--turn-1 .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+table.board.board--turn-1
+    .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
     background-color: var(--first-color);
 }
-table.board.board--turn-2 .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
+table.board.board--turn-2
+    .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
     background-color: var(--second-color);
 }
 table.board .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
@@ -116,8 +130,12 @@ table.board .cross--hint {
     animation: hint-pulse 1s ease-in-out infinite alternate;
 }
 @keyframes hint-pulse {
-    from { box-shadow: 0 0 0 1px var(--highlight-color); }
-    to { box-shadow: 0 0 0 4px var(--highlight-color); }
+    from {
+        box-shadow: 0 0 0 1px var(--highlight-color);
+    }
+    to {
+        box-shadow: 0 0 0 4px var(--highlight-color);
+    }
 }
 
 /* the stones of the winning line of five */
@@ -125,19 +143,25 @@ table.board .cross--hint {
     /* above the neighbouring squares, so the glow is not covered */
     position: relative;
     z-index: 1;
-    box-shadow: 0 0 0 3px var(--first-highlight-color), 0 0 8px 3px var(--first-highlight-color);
+    box-shadow:
+        0 0 0 3px var(--first-highlight-color),
+        0 0 8px 3px var(--first-highlight-color);
 }
 .cross--winning.cross--2 {
-    box-shadow: 0 0 0 3px var(--second-highlight-color), 0 0 8px 3px var(--second-highlight-color);
+    box-shadow:
+        0 0 0 3px var(--second-highlight-color),
+        0 0 8px 3px var(--second-highlight-color);
 }
 
 /* dark theme */
 html.dark {
-    --foreground-color: #FFF;
+    --foreground-color: #fff;
     --background-color: #181a1b;
     --board-color: #333;
 }
-html.dark button, html.dark textarea, html.dark select {
+html.dark button,
+html.dark textarea,
+html.dark select {
     background-color: #181a1b;
     border-color: #736b5e #4c473e #4c473e #736b5e;
     color: white;
@@ -190,13 +214,15 @@ table.history th {
     padding-right: 2px;
     border-bottom: black 1px solid;
 }
-table.history td + td, table.history th + th {
+table.history td + td,
+table.history th + th {
     border-left: black 1px solid;
 }
 html.dark table.history th {
     border-bottom-color: grey;
 }
-html.dark table.history td + td, html.dark table.history th + th {
+html.dark table.history td + td,
+html.dark table.history th + th {
     border-left-color: grey;
 }
 /* the moves, which show their position when clicked */
@@ -219,7 +245,7 @@ table.history button.history-move:hover {
 
 /* Scrolling table */
 table.history {
-    max-height: 500px;
+    max-height: 350px;
     overflow-y: auto;
     border: 2px solid black;
 }

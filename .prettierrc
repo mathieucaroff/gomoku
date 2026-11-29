@@ -1,4 +1,12 @@
 {
-    "semi": false,
-    "trailingComma": "all"
+  "semi": false,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "*.css",
+      "options": {
+        "tabWidth": 4
+      }
+    }
+  ]
 }

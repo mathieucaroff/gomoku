@@ -1,21 +1,21 @@
 .horizontalScoreBar {
-  display: flex;
-  width: calc(100% - 2px);
-  border: 1px solid black;
-  overflow: hidden;
+    display: flex;
+    width: calc(100% - 2px);
+    border: 1px solid black;
+    overflow: hidden;
 }
 
 .horizontalScoreBar > * {
-  height: 20px;
+    height: 20px;
 }
 
 .horizontalScoreBar .first {
-  background-color: var(--first-color);
-  flex-shrink: 0;
-  transition: width 0.3s ease;
+    background-color: var(--first-color);
+    flex-shrink: 0;
+    transition: width 0.3s ease;
 }
 
 .horizontalScoreBar .second {
-  background-color: var(--second-color);
-  flex-grow: 1;
+    background-color: var(--second-color);
+    flex-grow: 1;
 }
