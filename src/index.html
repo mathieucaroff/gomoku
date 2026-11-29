@@ -1,37 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gomoku</title>
+    <link rel="icon" type="image/png" sizes="24x24" href="/gomoku-24x24.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/gomoku-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/gomoku-48x48.png" />
+    <link rel="apple-touch-icon" href="/gomoku-768x768.png" />
     <script>
-        // Add the tag "dark" class right at the beginning of the loading of the
-        // page to avoid a white flash. Without a dark URL parameter, use the
-        // saved theme, or follow the system theme.
-        var darkParameter = new URLSearchParams(location.search).get("dark")
-        var savedTheme
-        try {
-            savedTheme = JSON.parse(localStorage.getItem("gomoku.preferences")).theme
-        } catch (e) {}
-        var dark = darkParameter !== null
-            ? darkParameter === "" || !!+darkParameter
-            : savedTheme === "light" || savedTheme === "dark"
+      // Add the tag "dark" class right at the beginning of the loading of the
+      // page to avoid a white flash. Without a dark URL parameter, use the
+      // saved theme, or follow the system theme.
+      var darkParameter = new URLSearchParams(location.search).get("dark")
+      var savedTheme
+      try {
+        savedTheme = JSON.parse(
+          localStorage.getItem("gomoku.preferences"),
+        ).theme
+      } catch (e) {}
+      var dark =
+        darkParameter !== null
+          ? darkParameter === "" || !!+darkParameter
+          : savedTheme === "light" || savedTheme === "dark"
             ? savedTheme === "dark"
             : matchMedia("(prefers-color-scheme: dark)").matches
-        if (dark) {
-            document.documentElement.classList.add("dark")
-        }
+      if (dark) {
+        document.documentElement.classList.add("dark")
+      }
     </script>
-</head>
-<body>
+  </head>
+  <body>
     <div id="root">
-        <h1>Gomoku</h1>
-        <p>
-            Fill a row, a column or a diagonal with five consecutive stones of your
-            color to win.
-        </p>
+      <h1>Gomoku</h1>
+      <p>
+        Fill a row, a column or a diagonal with five consecutive stones of your
+        color to win.
+      </p>
     </div>
     <script type="module" src="./main.ts"></script>
-</body>
+  </body>
 </html>
