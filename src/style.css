@@ -106,7 +106,8 @@ table.board .cross--0:enabled:not([aria-disabled]):is(:hover, :focus-visible) {
     opacity: 0.5;
     color: transparent;
 }
-.cross--highlight {
+/* specific enough to beat the border of html.dark button */
+table.board .cross.cross--highlight {
     border-color: var(--highlight-color);
 }
 /* a stone shown in a sentence, such as the history */
