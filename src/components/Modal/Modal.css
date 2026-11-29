@@ -10,3 +10,11 @@
     border: solid 10px #808080;
     user-select: none;
 }
+.modal-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-size: 24px;
+    line-height: 1;
+    padding: 2px 8px;
+}

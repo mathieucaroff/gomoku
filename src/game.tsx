@@ -83,6 +83,8 @@ export function Game(prop: {
       viewLength: null as number | null,
       // The move history for which a hint was asked, and the hint once known
       hintFor: null as Position[] | null,
+      // The move history for which the game-over modal was closed
+      modalClosedFor: null as Position[] | null,
       hint: null as Position | null,
       importExportGame: importError ? config.game : exportGame(moveHistory),
       importError,
@@ -622,35 +624,45 @@ export function Game(prop: {
               Stop
             </button>
           </div>
-          {(gameover || moveArray.length === 0) && !isReplaying && (
-            <Modal className="game-status-modal">
-              {!gameover ? (
-                <>Equality was reached after {moveCount} moves</>
-              ) : state.versus === "humanHuman" ? (
-                <>
-                  Player {<Cross value={(3 - turn) as Turn} textual />} won in{" "}
-                  {moveCount} moves
-                </>
-              ) : state.versus === "aiAi" ? (
-                <>
-                  AI {<Cross value={(3 - turn) as Turn} textual />} won in{" "}
-                  {moveCount} moves
-                </>
-              ) : (state.versus === "humanAi") === (turn === 2) ? (
-                <>
-                  Victory!
-                  <br />
-                  You won after {moveCount} moves
-                </>
-              ) : (
-                <>
-                  Defeat!
-                  <br />
-                  You lost after {moveCount} moves
-                </>
-              )}
-            </Modal>
-          )}
+          {(gameover || moveArray.length === 0) &&
+            !isReplaying &&
+            state.modalClosedFor !== state.moveHistory && (
+              <Modal
+                className="game-status-modal"
+                onClose={() =>
+                  setState((state) => ({
+                    ...state,
+                    modalClosedFor: state.moveHistory,
+                  }))
+                }
+              >
+                {!gameover ? (
+                  <>Equality was reached after {moveCount} moves</>
+                ) : state.versus === "humanHuman" ? (
+                  <>
+                    Player {<Cross value={(3 - turn) as Turn} textual />} won in{" "}
+                    {moveCount} moves
+                  </>
+                ) : state.versus === "aiAi" ? (
+                  <>
+                    AI {<Cross value={(3 - turn) as Turn} textual />} won in{" "}
+                    {moveCount} moves
+                  </>
+                ) : (state.versus === "humanAi") === (turn === 2) ? (
+                  <>
+                    Victory!
+                    <br />
+                    You won after {moveCount} moves
+                  </>
+                ) : (
+                  <>
+                    Defeat!
+                    <br />
+                    You lost after {moveCount} moves
+                  </>
+                )}
+              </Modal>
+            )}
           <p>
             {gameStatus}{" "}
             {gameover || moveArray.length === 0 ? (
