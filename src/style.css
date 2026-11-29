@@ -274,3 +274,16 @@ html {
 .cursorCross {
     transform: translate(calc(50% - 100px / 2), -405px);
 }
+/* keyboard shortcuts */
+.shortcuts {
+    max-width: 300px;
+    font-size: 13px;
+    opacity: 0.8;
+}
+kbd {
+    font-family: inherit;
+    padding: 0 4px;
+    border: 1px solid #888;
+    border-bottom-width: 2px;
+    border-radius: 3px;
+}

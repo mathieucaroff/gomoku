@@ -450,6 +450,20 @@ export function Game(prop: {
       importError: "",
     }))
   }
+  let handleUndo = () => {
+    if (state.moveHistory.length === 0) {
+      return
+    }
+    setState((state) => {
+      let moveHistory = state.moveHistory.slice(0, -undoCount)
+      return {
+        ...state,
+        moveHistory,
+        viewLength: null,
+        importExportGame: exportGame(moveHistory),
+      }
+    })
+  }
   let showPosition = (length: number) => {
     setState((state) => ({
       ...state,
@@ -497,6 +511,42 @@ export function Game(prop: {
     })
   }
   /** \/ handlers \/ */
+
+  /** /\ keyboard shortcuts /\ */
+  // The listener is added once; it calls the handlers of the latest render.
+  let shortcutRef = useRef({ handleUndo, showPosition, shownLength })
+  shortcutRef.current = { handleUndo, showPosition, shownLength }
+  useEffect(() => {
+    let handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      let target = event.target
+      if (
+        target instanceof Element &&
+        target.closest("input, textarea, select")
+      ) {
+        return // leave text editing alone
+      }
+      let { handleUndo, showPosition, shownLength } = shortcutRef.current
+      let ctrl = event.ctrlKey || event.metaKey
+      // [ and ] are matched by character whatever the modifiers: on some
+      // layouts, such as AZERTY, they are typed with AltGr (Ctrl+Alt)
+      if (event.key === "[") {
+        showPosition(shownLength - 1)
+      } else if (event.key === "]") {
+        showPosition(shownLength + 1)
+      } else if (
+        ctrl &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "z"
+      ) {
+        event.preventDefault()
+        handleUndo()
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [])
+  /** \/ keyboard shortcuts \/ */
 
   return (
     <div className="field">
@@ -594,18 +644,8 @@ export function Game(prop: {
           <div>
             <button
               disabled={state.moveHistory.length === 0}
-              title={`Undo (${undoCount})`}
-              onClick={() => {
-                setState((state) => {
-                  let moveHistory = state.moveHistory.slice(0, -undoCount)
-                  return {
-                    ...state,
-                    moveHistory,
-                    viewLength: null,
-                    importExportGame: exportGame(moveHistory),
-                  }
-                })
-              }}
+              title={`Undo ${undoCount} move${undoCount > 1 ? "s" : ""} (Ctrl+Z)`}
+              onClick={handleUndo}
             >
               Undo last move
             </button>
@@ -682,6 +722,11 @@ export function Game(prop: {
             ) : null}
           </p>
           <p style={{ color: "red" }}>{state.importError}</p>
+          <p className="shortcuts">
+            Keyboard: <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>[</kbd>{" "}
+            <kbd>]</kbd> previous / next move, arrow keys to move on the board,{" "}
+            <kbd>Escape</kbd> to close the end of game message
+          </p>
         </div>
         <div className="field">
           <div className="importExport">
@@ -751,14 +796,14 @@ export function Game(prop: {
                 ⏮
               </button>
               <button
-                title="Previous move"
+                title="Previous move ([)"
                 disabled={shownLength === 0}
                 onClick={() => showPosition(shownLength - 1)}
               >
                 ◀
               </button>
               <button
-                title="Next move"
+                title="Next move (])"
                 disabled={!isReplaying}
                 onClick={() => showPosition(shownLength + 1)}
               >
