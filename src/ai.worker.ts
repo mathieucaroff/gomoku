@@ -69,7 +69,7 @@ self.onmessage = (event: MessageEvent<AiRequest>) => {
   // used.
   const remaining = () => 1 + (beginning - Date.now()) / maximumThinkingTime
 
-  let { gameover, moveArray, score } = createEngine(
+  let { gameover, moveArray } = createEngine(
     engine,
     board,
     turn,
@@ -77,6 +77,6 @@ self.onmessage = (event: MessageEvent<AiRequest>) => {
     verbose,
   ).getMove(remaining, beginning)
 
-  let response: AiResponse = { gameover, moveArray, score }
+  let response: AiResponse = { gameover, moveArray }
   self.postMessage(response)
 }

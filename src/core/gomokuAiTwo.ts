@@ -156,7 +156,6 @@ export class GomokuAiTwo implements GomokuBasicEngine {
       return {
         gameover: false,
         moveArray: getOpeningMoveArray(this.board.length),
-        score: 0,
       }
     }
 
@@ -166,14 +165,12 @@ export class GomokuAiTwo implements GomokuBasicEngine {
       return {
         gameover: true,
         moveArray: [],
-        score: 0,
       }
     }
 
     return {
       gameover: false,
       moveArray: this.bestMoveArray,
-      score: 0,
     }
   }
 

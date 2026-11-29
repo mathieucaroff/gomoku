@@ -9,12 +9,13 @@
   height: 20px;
 }
 
-.horizontalScoreBar .black {
-  background-color: black;
+.horizontalScoreBar .first {
+  background-color: var(--first-color);
   flex-shrink: 0;
+  transition: width 0.3s ease;
 }
 
-.horizontalScoreBar .white {
-  background-color: white;
+.horizontalScoreBar .second {
+  background-color: var(--second-color);
   flex-grow: 1;
 }

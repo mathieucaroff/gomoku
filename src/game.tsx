@@ -16,7 +16,9 @@ import {
   getTurn,
   parseBoardSize,
 } from "./board"
+import { evaluate } from "./core/evaluate"
 import { GomokuAiOne } from "./core/gomokuAiOne"
+import { HorizontalScoreBar } from "./components/HorizontalScoreBar/HorizontalScoreBar"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
 import { pairs, pickRandom, positionToString } from "./utils"
@@ -139,7 +141,9 @@ export function Game(prop: {
     }
   }
 
-  let score: number = 0
+  // The evaluation of the shown position, from -1 (second player winning)
+  // to 1 (first player winning)
+  let score = evaluate(shownBoard, shownTurn)
 
   let { gameover, moveArray } = new GomokuAiOne(
     board,
@@ -773,11 +777,11 @@ export function Game(prop: {
       </div>
       <table className={`board board--turn-${shownTurn}`}>
         <thead>
-          {/* <tr>
-            <td colSpan={(board[0]?.length ?? 0) + 2} style={{ padding: "0" }}>
+          <tr>
+            <td colSpan={state.size + 2} style={{ padding: "0" }}>
               <HorizontalScoreBar score={score} />
             </td>
-          </tr> */}
+          </tr>
           {horizontalHeader}
         </thead>
         <tbody>
