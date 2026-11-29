@@ -84,7 +84,7 @@ export function Game(prop: {
   let undoCount =
     state.versus === "humanAi" || state.versus === "aiHuman" ? 2 : 1
 
-  let score: number = 0.5
+  let score: number = 0
 
   let { gameover, moveArray } = new GomokuAiOne(
     board,

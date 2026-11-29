@@ -149,6 +149,7 @@ export class GomokuAiOne implements GomokuBasicEngine {
           x: 7 + (k % 5),
           y: 7 + Math.floor(k / 5),
         })),
+        score: 0,
       }
     }
 
@@ -158,12 +159,14 @@ export class GomokuAiOne implements GomokuBasicEngine {
       return {
         gameover: true,
         moveArray: [],
+        score: 0,
       }
     }
 
     return {
       gameover: false,
       moveArray: this.bestMoveArray,
+      score: 0,
     }
   }
 

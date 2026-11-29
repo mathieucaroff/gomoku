@@ -151,7 +151,6 @@ export class GomokuAiTwo implements GomokuBasicEngine {
   }
 
   getMove(): GetMoveOutput {
-    const proceedings = { stopped: false, examinedMoveCount: 0 }
     if (this.moveHistory.length === 0) {
       return {
         gameover: false,
@@ -159,7 +158,7 @@ export class GomokuAiTwo implements GomokuBasicEngine {
           x: 7 + (k % 5),
           y: 7 + Math.floor(k / 5),
         })),
-        proceedings,
+        score: 0,
       }
     }
 
@@ -169,14 +168,14 @@ export class GomokuAiTwo implements GomokuBasicEngine {
       return {
         gameover: true,
         moveArray: [],
-        proceedings,
+        score: 0,
       }
     }
 
     return {
       gameover: false,
       moveArray: this.bestMoveArray,
-      proceedings,
+      score: 0,
     }
   }
 
