@@ -39,7 +39,3 @@ export function readableScore(score: number): string {
   text = text.replace(/^(-?)1(0+)/, (_m, a, b) => `${s(a)}${b.length}`)
   return text
 }
-
-export function pause(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}

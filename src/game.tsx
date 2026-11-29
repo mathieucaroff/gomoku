@@ -8,24 +8,12 @@ import {
 import { Cross } from "./components/Cross/Cross"
 import { Modal } from "./components/Modal/Modal"
 import { UrlExportButton } from "./components/UrlExportButton/UrlExportButton"
+import type { AiRequest, AiResponse } from "./ai.worker"
+import { getBoard } from "./board"
 import { GomokuAiOne } from "./core/gomokuAiOne"
-import { GomokuAiTwo } from "./core/gomokuAiTwo"
-import { GomokuPvs } from "./core/pvs/gomokuPvsAi"
 import { exportGame, importGame } from "./exportImport"
-import { Board, Engine, GomokuConfig, Position, Turn, Versus } from "./type"
-import { pairs, pause, positionToString } from "./utils"
-
-function getBoard(moveHistory: Position[]) {
-  let board: Board = Array.from({ length: 19 }, () =>
-    Array.from({ length: 19 }, () => 0),
-  )
-  let turn: Turn = 1
-  moveHistory.forEach(({ x, y }) => {
-    board[y][x] = turn
-    turn = (3 - turn) as Turn
-  })
-  return board
-}
+import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
+import { pairs, positionToString } from "./utils"
 
 export function Game(prop: {
   config: GomokuConfig
@@ -161,96 +149,64 @@ export function Game(prop: {
   /** \/ elements \/ */
 
   /** /\ play useEffect /\ */
-  // The distributor/ticket system allows to discard calculations when they
-  // turn out to be out of date when an event changed the state before the
-  // calculation finished.
-  // let distributor = useRef(0)
+  // The AI runs in a Web Worker so the page stays responsive. When the state
+  // changes before it answers (undo, stop, new game...), the cleanup function
+  // terminates the worker, interrupting the search. The result is also only
+  // applied if the move history is still the one it was computed for.
   useEffect(() => {
-    if (
+    let isAiTurn =
       state.versus === "aiAi" ||
       (state.versus === "humanAi" && turn === 2) ||
       (state.versus === "aiHuman" && turn === 1)
-    ) {
-      let { engine } = state
-      if (
-        state.versus === "aiAi" &&
-        turn === 2 &&
-        state.secondEngine !== "same"
-      ) {
-        engine = state.secondEngine
-      }
-
-      let gomokuEngine = {
-        basicOne: new GomokuAiOne(board, turn, state.moveHistory),
-        basicTwo: new GomokuAiTwo(board, turn, state.moveHistory),
-        pvsOne: new GomokuPvs(board, turn, {
-          basicEngine: new GomokuAiOne(board, turn, state.moveHistory),
-          moveHistory: state.moveHistory,
-          verbose: config.verbose,
-          dynamicLimit: (depth: number, moveCount: number) =>
-            depth === 0
-              ? 9
-              : Math.max(1, 2 + Math.min(moveCount / 2, 4) - depth),
-        }),
-        pvsTwo: new GomokuPvs(board, turn, {
-          basicEngine: new GomokuAiTwo(board, turn, state.moveHistory),
-          moveHistory: state.moveHistory,
-          dynamicLimit: (depth: number, moveCount: number) => {
-            if (depth > 5) {
-              return 1
-            }
-            if (moveCount < 6) {
-              return [12, 4, 3, 2, 1, 1][depth]
-            }
-            return Math.max(1, 6 - depth)
-          },
-          verbose: config.verbose,
-        }),
-        defensiveOne: new GomokuAiOne(
-          board,
-          turn as Turn,
-          state.moveHistory,
-          true,
-        ),
-      }[engine]
-
-      ;(async () => {
-        await pause(5)
-        setState((state) => {
-          let beginning = Date.now()
-          // The remaining function returns 1 when 100% of the allocated time
-          // is still available, and less than 0 when more than all the allocated
-          // time has been used.
-          const remaining = () => {
-            let now = Date.now()
-            return 1 + (beginning - now) / +config.maximumThinkingTime
-          }
-
-          let {
-            gameover,
-            moveArray,
-            score: scoreValue,
-          } = gomokuEngine
-            .init({ board, turn, moveHistory: state.moveHistory })
-            .getMove(remaining, beginning)
-
-          score = scoreValue
-
-          if (!gameover && moveArray.length > 0) {
-            let { x, y } =
-              moveArray[Math.floor(Math.random() * moveArray.length)]
-            let moveHistory = [...state.moveHistory, { x, y }]
-            return {
-              ...state,
-              moveHistory,
-              importExportGame: exportGame(moveHistory),
-            }
-          }
-          return state
-        })
-      })()
+    if (!isAiTurn || gameover) {
+      return
     }
-  }, [state.versus, turn, state.engine, state.secondEngine, state.moveHistory])
+
+    let { engine } = state
+    if (
+      state.versus === "aiAi" &&
+      turn === 2 &&
+      state.secondEngine !== "same"
+    ) {
+      engine = state.secondEngine
+    }
+
+    let requestMoveHistory = state.moveHistory
+    let worker = new Worker(new URL("./ai.worker.ts", import.meta.url), {
+      type: "module",
+    })
+    worker.onmessage = (event: MessageEvent<AiResponse>) => {
+      worker.terminate()
+      let { gameover, moveArray } = event.data
+      if (gameover || moveArray.length === 0) {
+        return
+      }
+      let { x, y } = moveArray[Math.floor(Math.random() * moveArray.length)]
+      setState((state) => {
+        if (state.moveHistory !== requestMoveHistory) {
+          return state // out of date
+        }
+        let moveHistory = [...state.moveHistory, { x, y }]
+        return {
+          ...state,
+          moveHistory,
+          importExportGame: exportGame(moveHistory),
+        }
+      })
+    }
+    worker.onerror = (event) => {
+      console.error("AI worker error:", event.message)
+    }
+    let request: AiRequest = {
+      engine,
+      moveHistory: requestMoveHistory,
+      maximumThinkingTime: +config.maximumThinkingTime,
+      verbose: config.verbose,
+    }
+    worker.postMessage(request)
+
+    return () => worker.terminate()
+  }, [state.versus, state.engine, state.secondEngine, state.moveHistory])
   /** \/ play useEffect \/ */
 
   /** /\ auto scroll history */
@@ -449,7 +405,7 @@ export function Game(prop: {
           <div>
             <button
               disabled={state.versus !== "aiAi"}
-              title={`Interrupt AI-AI computations whenever possible`}
+              title="Interrupt the AI-AI game"
               onClick={stop}
             >
               Stop
