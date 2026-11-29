@@ -142,6 +142,11 @@ html.dark button, html.dark textarea, html.dark select {
     border-color: #736b5e #4c473e #4c473e #736b5e;
     color: white;
 }
+/* the dark style above hides the default look of disabled buttons */
+html.dark button:disabled:not(.cross) {
+    color: #6b6b6b;
+    border-color: #3a3a3a;
+}
 
 .field {
     display: flex;
