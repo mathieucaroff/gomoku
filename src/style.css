@@ -15,9 +15,12 @@
     --board-color: #B87;
 
     /* Layout variables */
-    --cross-side: calc(min(4.7lvh, 4.7lvw) - 2px);
+    /* --board-size is set from the game state; the two extra lines are the
+       coordinate headers */
+    --board-size: 19;
+    --cross-side: calc(min(98.7lvh / (var(--board-size) + 2), 98.7lvw / (var(--board-size) + 2), 60px) - 2px);
     --board-th-height: 21px;
-    --board-height: calc(19 * (var(--cross-side) + 2px) + 2 * var(--board-th-height));
+    --board-height: calc(var(--board-size) * (var(--cross-side) + 2px) + 2 * var(--board-th-height));
 }
 
 html {

@@ -7,6 +7,7 @@ import {
   PotentialGrid,
   Turn,
 } from "../type"
+import { getOpeningMoveArray } from "../board"
 
 export class GomokuAiTwo implements GomokuBasicEngine {
   private potentialGrid: PotentialGrid = []
@@ -154,10 +155,7 @@ export class GomokuAiTwo implements GomokuBasicEngine {
     if (this.moveHistory.length === 0) {
       return {
         gameover: false,
-        moveArray: Array.from({ length: 25 }, (_, k) => ({
-          x: 7 + (k % 5),
-          y: 7 + Math.floor(k / 5),
-        })),
+        moveArray: getOpeningMoveArray(this.board.length),
         score: 0,
       }
     }

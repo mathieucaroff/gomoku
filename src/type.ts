@@ -19,11 +19,7 @@ export type Move = Position & { potential: number }
 export type PotentialGrid = number[][][]
 
 export type Engine =
-  | "basicOne"
-  | "basicTwo"
-  | "pvsOne"
-  | "pvsTwo"
-  | "defensiveOne"
+  "basicOne" | "basicTwo" | "pvsOne" | "pvsTwo" | "defensiveOne"
 
 export type Versus = "humanAi" | "aiHuman" | "humanHuman" | "aiAi"
 
@@ -70,6 +66,8 @@ export interface GomokuConfig {
   engine: Engine
   secondEngine: "same" | Engine
   versus: Versus
+  /** the width and height of the board, between 5 and 26 */
+  size: number
   maximumThinkingTime: number
   dark: boolean
   verbose: boolean

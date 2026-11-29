@@ -7,6 +7,7 @@ import { githubCornerHTML } from "./lib/githubCorner"
 import { createStyleSheet } from "./lib/styleSheet"
 import { ensureSpacelessURL, resolveSearch } from "./lib/urlParameter"
 
+import { DEFAULT_BOARD_SIZE } from "./board"
 import "./style.css"
 import { GomokuConfig, Versus } from "./type"
 
@@ -15,6 +16,7 @@ function getConfig(location: Location) {
     engine: () => "basicOne",
     versus: () => "humanAi" as Versus,
     secondEngine: () => "same",
+    size: () => DEFAULT_BOARD_SIZE,
     maximumThinkingTime: () => 2_000,
     dark: () => false,
     verbose: () => false,

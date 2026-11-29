@@ -9,7 +9,7 @@ import { Cross } from "./components/Cross/Cross"
 import { Modal } from "./components/Modal/Modal"
 import { UrlExportButton } from "./components/UrlExportButton/UrlExportButton"
 import type { AiRequest, AiResponse } from "./ai.worker"
-import { getBoard } from "./board"
+import { BOARD_SIZE_OPTIONS, getBoard, parseBoardSize } from "./board"
 import { GomokuAiOne } from "./core/gomokuAiOne"
 import { exportGame, importGame } from "./exportImport"
 import { Engine, GomokuConfig, Position, Turn, Versus } from "./type"
@@ -22,10 +22,11 @@ export function Game(prop: {
   let { config, styleSheet } = prop
   /** /\ state /\ */
   let [state, setState] = useState(() => {
+    let size = parseBoardSize(config.size)
     let moveHistory: Position[] = []
     let importError = ""
     try {
-      moveHistory = importGame(config.game)
+      moveHistory = importGame(config.game, size)
     } catch (e: any) {
       importError = e.message
     }
@@ -34,6 +35,7 @@ export function Game(prop: {
       engine: config.engine,
       secondEngine: config.secondEngine,
       versus: config.versus,
+      size,
       moveHistory,
       importExportGame: importError ? config.game : exportGame(moveHistory),
       importError,
@@ -73,8 +75,15 @@ export function Game(prop: {
   }, [state.dark])
   /** \/ css dark theme management \/ */
 
+  React.useLayoutEffect(() => {
+    document.documentElement.style.setProperty(
+      "--board-size",
+      String(state.size),
+    )
+  }, [state.size])
+
   /** /\ reusable variables /\ */
-  let board = getBoard(state.moveHistory)
+  let board = getBoard(state.moveHistory, state.size)
   let turn = ((state.moveHistory.length % 2) + 1) as Turn
   let moveCount = Math.ceil(state.moveHistory.length / 2)
   // Against the AI, undo goes back to the previous position where it is the
@@ -199,6 +208,7 @@ export function Game(prop: {
     }
     let request: AiRequest = {
       engine,
+      size: state.size,
       moveHistory: requestMoveHistory,
       maximumThinkingTime: +config.maximumThinkingTime,
       verbose: config.verbose,
@@ -206,7 +216,13 @@ export function Game(prop: {
     worker.postMessage(request)
 
     return () => worker.terminate()
-  }, [state.versus, state.engine, state.secondEngine, state.moveHistory])
+  }, [
+    state.versus,
+    state.engine,
+    state.secondEngine,
+    state.size,
+    state.moveHistory,
+  ])
   /** \/ play useEffect \/ */
 
   /** /\ auto scroll history */
@@ -250,6 +266,25 @@ export function Game(prop: {
     humanHuman: "Human vs Human",
     aiAi: "AI vs AI",
   }
+
+  let handleSizeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    let size = +event.target.value
+    let inProgress = state.moveHistory.length > 0 && !gameover
+    if (inProgress && !confirm("Changing the board size starts a new game.")) {
+      return
+    }
+    setState((state) => ({
+      ...state,
+      size,
+      moveHistory: [],
+      importExportGame: exportGame([]),
+      importError: "",
+    }))
+  }
+  // A size set from the URL may not be one of the options
+  let sizeOptionArray = BOARD_SIZE_OPTIONS.includes(state.size)
+    ? BOARD_SIZE_OPTIONS
+    : [...BOARD_SIZE_OPTIONS, state.size].sort((a, b) => a - b)
 
   let handleThemeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setState((state) => ({ ...state, dark: event.target.value === "dark" }))
@@ -368,6 +403,16 @@ export function Game(prop: {
             </select>
           </div>
           <div>
+            Board size:{" "}
+            <select onChange={handleSizeChange} value={state.size}>
+              {sizeOptionArray.map((size) => (
+                <option key={size} value={size}>
+                  {size}x{size}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
             Theme:{" "}
             <select
               onChange={handleThemeChange}
@@ -379,7 +424,9 @@ export function Game(prop: {
           </div>
           <div>
             <UrlExportButton
-              propertyNameArray={"versus engine secondEngine dark".split(" ")}
+              propertyNameArray={"versus engine secondEngine size dark".split(
+                " ",
+              )}
               targetObject={state}
               text="Export config to URL"
             />
@@ -469,7 +516,7 @@ export function Game(prop: {
                   // updater later, out of reach of this try/catch.
                   let moveHistory: Position[]
                   try {
-                    moveHistory = importGame(state.importExportGame)
+                    moveHistory = importGame(state.importExportGame, state.size)
                   } catch (e: any) {
                     setState((state) => ({
                       ...state,

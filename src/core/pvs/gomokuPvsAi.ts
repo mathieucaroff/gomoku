@@ -254,8 +254,8 @@ export class GomokuPvs implements GomokuEngine {
 
     let positionArray: Move[] = []
 
-    for (let y = 0; y < 19; y++) {
-      for (let x = 0; x < 19; x++) {
+    for (let y = 0; y < board.length; y++) {
+      for (let x = 0; x < board[y].length; x++) {
         if (board[y][x] > 0) {
           continue
         }

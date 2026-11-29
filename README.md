@@ -10,6 +10,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 - [The AI plays first](https://gomokuai.vercel.app/?versus=aiHuman)
 - [Two AIs play against one another](https://gomokuai.vercel.app/?versus=aiAi)
 - [You play first and the AI is too defensive](https://gomokuai.vercel.app/?defensive)
+- [Play on a 15x15 board](https://gomokuai.vercel.app/?size=15) (any size from 5 to 26 works in the URL)
 
 ## AI algorithms
 

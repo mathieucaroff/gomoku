@@ -10,6 +10,7 @@ import { Board, Engine, GetMoveOutput, Position, Turn } from "./type"
 
 export interface AiRequest {
   engine: Engine
+  size: number
   moveHistory: Position[]
   maximumThinkingTime: number
   verbose: boolean
@@ -58,8 +59,8 @@ function createEngine(
 }
 
 self.onmessage = (event: MessageEvent<AiRequest>) => {
-  let { engine, moveHistory, maximumThinkingTime, verbose } = event.data
-  let board = getBoard(moveHistory)
+  let { engine, size, moveHistory, maximumThinkingTime, verbose } = event.data
+  let board = getBoard(moveHistory, size)
   let turn = getTurn(moveHistory)
 
   let beginning = Date.now()
