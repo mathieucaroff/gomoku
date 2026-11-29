@@ -13,6 +13,7 @@ import {
   BOARD_SIZE_OPTIONS,
   findWinningLines,
   getBoard,
+  getTurn,
   parseBoardSize,
 } from "./board"
 import { GomokuAiOne } from "./core/gomokuAiOne"
@@ -51,6 +52,8 @@ export function Game(prop: {
       size,
       moveNumbers: !!+config.moveNumbers,
       moveHistory,
+      // The number of moves shown when replaying; null follows the game
+      viewLength: null as number | null,
       importExportGame: importError ? config.game : exportGame(moveHistory),
       importError,
     }
@@ -98,17 +101,29 @@ export function Game(prop: {
   }, [state.size])
 
   /** /\ reusable variables /\ */
+  // board, turn and gameover describe the live game, which the AI plays
   let board = getBoard(state.moveHistory, state.size)
+  let turn = getTurn(state.moveHistory)
+
+  // The position shown on the board, which is an earlier one when replaying
+  let shownLength = Math.min(
+    state.viewLength ?? Infinity,
+    state.moveHistory.length,
+  )
+  let isReplaying = shownLength < state.moveHistory.length
+  let shownHistory = state.moveHistory.slice(0, shownLength)
+  let shownBoard = getBoard(shownHistory, state.size)
+  let shownTurn = getTurn(shownHistory)
+  let shownWinningLines = findWinningLines(shownBoard)
   // moveNumberGrid[y][x] is the 1-based number of the move played at (x, y)
-  let moveNumberGrid = board.map((row) => row.map(() => 0))
-  state.moveHistory.forEach(({ x, y }, k) => {
+  let moveNumberGrid = shownBoard.map((row) => row.map(() => 0))
+  shownHistory.forEach(({ x, y }, k) => {
     moveNumberGrid[y][x] = k + 1
   })
-  let winningGrid = board.map((row) => row.map(() => false))
-  findWinningLines(board).forEach(({ x, y }) => {
+  let winningGrid = shownBoard.map((row) => row.map(() => false))
+  shownWinningLines.forEach(({ x, y }) => {
     winningGrid[y][x] = true
   })
-  let turn = ((state.moveHistory.length % 2) + 1) as Turn
   let moveCount = Math.ceil(state.moveHistory.length / 2)
   // Against the AI, undo goes back to the previous position where it is the
   // human's turn: 1 move back while the AI is thinking or after the human
@@ -128,11 +143,13 @@ export function Game(prop: {
     turn,
     state.moveHistory,
   ).getMove()
-  let disableBoardCrosses = gameover
+  let disableBoardCrosses = shownWinningLines.length > 0
+  let lastPlay: Partial<Position> = shownHistory[shownLength - 1] ?? {}
+  // Whether the human can play in the shown position
   let isHumanTurn =
     state.versus === "humanHuman" ||
-    (state.versus === "humanAi" && turn === 1) ||
-    (state.versus === "aiHuman" && turn === 2)
+    (state.versus === "humanAi" && shownTurn === 1) ||
+    (state.versus === "aiHuman" && shownTurn === 2)
   /** \/ reusable variables \/ */
 
   /** /\ text /\ */
@@ -301,6 +318,7 @@ export function Game(prop: {
       ...state,
       size,
       moveHistory: [],
+      viewLength: null,
       importExportGame: exportGame([]),
       importError: "",
     }))
@@ -347,14 +365,24 @@ export function Game(prop: {
     setState((state) => ({
       ...state,
       moveHistory,
+      viewLength: null,
       importExportGame: exportGame(moveHistory),
       importError: "",
+    }))
+  }
+  let showPosition = (length: number) => {
+    setState((state) => ({
+      ...state,
+      // null follows the live game
+      viewLength:
+        length >= state.moveHistory.length ? null : Math.max(0, length),
     }))
   }
   let handlePlayAgain = () => {
     setState((state) => ({
       ...state,
       moveHistory: [],
+      viewLength: null,
       importExportGame: exportGame([]),
       importError: "",
     }))
@@ -362,7 +390,12 @@ export function Game(prop: {
   let handlePlay = (position: Position) => () => {
     setState((state) => {
       let { x, y } = position
-      let turn = ((state.moveHistory.length % 2) + 1) as Turn
+      // When replaying, the game continues from the shown position
+      let baseHistory = state.moveHistory.slice(
+        0,
+        state.viewLength ?? state.moveHistory.length,
+      )
+      let turn = getTurn(baseHistory)
       let validVersus =
         state.versus === "humanHuman" ||
         (state.versus === "humanAi" && turn === 1) ||
@@ -370,13 +403,14 @@ export function Game(prop: {
       if (!validVersus) {
         return state
       }
-      if (state.moveHistory.some((move) => move.x === x && move.y === y)) {
+      if (baseHistory.some((move) => move.x === x && move.y === y)) {
         return state
       }
-      let moveHistory = [...state.moveHistory, { x, y }]
+      let moveHistory = [...baseHistory, { x, y }]
       return {
         ...state,
         moveHistory,
+        viewLength: null,
         importExportGame: exportGame(moveHistory),
         importError: "",
       }
@@ -486,6 +520,7 @@ export function Game(prop: {
                   return {
                     ...state,
                     moveHistory,
+                    viewLength: null,
                     importExportGame: exportGame(moveHistory),
                   }
                 })
@@ -503,7 +538,7 @@ export function Game(prop: {
               Stop
             </button>
           </div>
-          {(gameover || moveArray.length === 0) && (
+          {(gameover || moveArray.length === 0) && !isReplaying && (
             <Modal className="game-status-modal">
               {!gameover ? (
                 <>Equality was reached after {moveCount} moves</>
@@ -572,6 +607,7 @@ export function Game(prop: {
                   setState((state) => ({
                     ...state,
                     moveHistory,
+                    viewLength: null,
                     importError: "",
                   }))
                 }}
@@ -597,6 +633,41 @@ export function Game(prop: {
             </div>
           </div>
           <div className="historyContainer">
+            <div className="replay">
+              <button
+                title="First position"
+                disabled={shownLength === 0}
+                onClick={() => showPosition(0)}
+              >
+                ⏮
+              </button>
+              <button
+                title="Previous move"
+                disabled={shownLength === 0}
+                onClick={() => showPosition(shownLength - 1)}
+              >
+                ◀
+              </button>
+              <button
+                title="Next move"
+                disabled={!isReplaying}
+                onClick={() => showPosition(shownLength + 1)}
+              >
+                ▶
+              </button>
+              <button
+                title="Current position"
+                disabled={!isReplaying}
+                onClick={() => showPosition(Infinity)}
+              >
+                ⏭
+              </button>{" "}
+              {isReplaying && (
+                <span>
+                  move {shownLength} of {state.moveHistory.length}
+                </span>
+              )}
+            </div>
             <table className="history history-header">
               {historyColgroup}
               <thead>
@@ -617,7 +688,13 @@ export function Game(prop: {
                         ⮌
                       </button>
                     </td>
-                    <td>
+                    <td
+                      className={
+                        isReplaying && shownLength === 2 * k + 1
+                          ? "history-shown"
+                          : ""
+                      }
+                    >
                       <Cross value={1} textual /> {positionToString(a)}
                     </td>
                     {b ? (
@@ -630,7 +707,13 @@ export function Game(prop: {
                             ⮌
                           </button>
                         </td>
-                        <td>
+                        <td
+                          className={
+                            isReplaying && shownLength === 2 * k + 2
+                              ? "history-shown"
+                              : ""
+                          }
+                        >
                           <Cross value={2} textual /> {positionToString(b)}
                         </td>
                       </>
@@ -644,7 +727,7 @@ export function Game(prop: {
           </div>
         </div>
       </div>
-      <table className={`board board--turn-${turn}`}>
+      <table className={`board board--turn-${shownTurn}`}>
         <thead>
           {/* <tr>
             <td colSpan={(board[0]?.length ?? 0) + 2} style={{ padding: "0" }}>
@@ -654,11 +737,10 @@ export function Game(prop: {
           {horizontalHeader}
         </thead>
         <tbody>
-          {board.map((row, y) => (
+          {shownBoard.map((row, y) => (
             <tr key={y}>
               <th>{y + 1}</th>
               {row.map((value, x) => {
-                let lastPlay = state.moveHistory.slice(-1)[0] ?? {}
                 return (
                   <td key={x}>
                     <Cross

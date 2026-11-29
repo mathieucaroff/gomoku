@@ -138,6 +138,18 @@ table {
     flex-direction: column;
 }
 
+/* Replay buttons */
+.replay {
+    margin-bottom: 4px;
+}
+.replay button {
+    min-width: 32px;
+}
+table.history td.history-shown {
+    background-color: var(--highlight-color);
+    color: black;
+}
+
 table.history {
     min-width: 220px;
 }
