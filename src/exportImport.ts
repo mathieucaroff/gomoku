@@ -18,15 +18,22 @@ export function importGame(gameDescription: string): Position[] {
     return []
   }
 
+  let seen = new Set<string>()
+
   return gameDescription
     .trim()
-    .split(/[^a-zA-Z0-9]/)
-    .map((line, k) => {
-      let x = parseInt(line[0], 36) - 10
-      let y = +line.slice(1) - 1
+    .split(/[^a-zA-Z0-9]+/)
+    .map((token, k) => {
+      let x = parseInt(token[0], 36) - 10
+      let y = Number(token.slice(1)) - 1
       if (!isValidCoordinate(x) || !isValidCoordinate(y)) {
-        throw new Error(`Failed to parse line ${k + 1}: "${line}"`)
+        throw new Error(`Failed to parse move ${k + 1}: "${token}"`)
       }
+      let key = positionToString({ x, y })
+      if (seen.has(key)) {
+        throw new Error(`Move ${k + 1} (${key}) plays on an occupied square`)
+      }
+      seen.add(key)
       return { x, y }
     })
 }

@@ -33,16 +33,25 @@ export function Game(prop: {
 }) {
   let { config, styleSheet } = prop
   /** /\ state /\ */
-  let [state, setState] = useState(() => ({
-    dark: !!+config.dark,
-    engine: config.engine,
-    secondEngine: config.secondEngine,
-    versus: config.versus,
-    moveHistory: importGame(config.game),
-    importExportGame: "",
-    importError: "",
-    hover: null as Position | null,
-  }))
+  let [state, setState] = useState(() => {
+    let moveHistory: Position[] = []
+    let importError = ""
+    try {
+      moveHistory = importGame(config.game)
+    } catch (e: any) {
+      importError = e.message
+    }
+    return {
+      dark: !!+config.dark,
+      engine: config.engine,
+      secondEngine: config.secondEngine,
+      versus: config.versus,
+      moveHistory,
+      importExportGame: importError ? config.game : exportGame(moveHistory),
+      importError,
+      hover: null as Position | null,
+    }
+  })
   /** \/ state \/ */
 
   const stop = () => {
@@ -488,21 +497,23 @@ export function Game(prop: {
             <div>
               <button
                 onClick={() => {
+                  // Parse outside of the state updater: React may run the
+                  // updater later, out of reach of this try/catch.
+                  let moveHistory: Position[]
                   try {
-                    setState((state) => {
-                      let moveHistory = importGame(state.importExportGame)
-                      return {
-                        ...state,
-                        moveHistory,
-                        importError: "",
-                      }
-                    })
+                    moveHistory = importGame(state.importExportGame)
                   } catch (e: any) {
                     setState((state) => ({
                       ...state,
                       importError: e.message,
                     }))
+                    return
                   }
+                  setState((state) => ({
+                    ...state,
+                    moveHistory,
+                    importError: "",
+                  }))
                 }}
                 disabled={
                   state.importExportGame === exportGame(state.moveHistory)
