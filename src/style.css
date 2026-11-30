@@ -292,6 +292,7 @@ table.history-body {
 /* general-info */
 .general-info {
     margin: 15px;
+    margin-bottom: 0;
 }
 
 /* play board */

@@ -41,14 +41,35 @@ describe("playing against the AI", () => {
     await close()
   })
 
-  test("the hover preview shows a stone of the color to play", async () => {
-    let { page, close } = await openPage(app)
-    await page.hover(square(3, 3))
-    let style = await page.$eval(square(3, 3), (e) => {
+  // the preview of the stone about to be placed
+  let previewStyle = (page: import("puppeteer-core").Page, selector: string) =>
+    page.$eval(selector, (e) => {
       let s = getComputedStyle(e)
       return { background: s.backgroundColor, opacity: s.opacity }
     })
-    expect(style).toEqual({ background: "rgb(0, 0, 0)", opacity: "0.5" })
+  const preview = { background: "rgb(0, 0, 0)", opacity: "0.5" }
+  const noPreview = { background: "rgb(153, 102, 85)", opacity: "1" }
+
+  test("hovering a square previews the stone, if the device can hover", async () => {
+    let { page, close } = await openPage(app)
+    // Devices that cannot hover, like the headless Chrome of the Linux CI,
+    // get no hover preview, since :hover would stick to the last tapped
+    // square. Chrome cannot be made to emulate a hover device.
+    let canHover = await page.evaluate(
+      () => matchMedia("(hover: hover)").matches,
+    )
+    await page.hover(square(3, 3))
+    expect(await previewStyle(page, square(3, 3))).toEqual(
+      canHover ? preview : noPreview,
+    )
+    await close()
+  })
+
+  test("moving on the board with the keyboard previews the stone", async () => {
+    let { page, close } = await openPage(app)
+    await page.focus(square(3, 3))
+    await page.keyboard.press("ArrowRight")
+    expect(await previewStyle(page, square(4, 3))).toEqual(preview)
     await close()
   })
 
