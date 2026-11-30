@@ -10,7 +10,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 - Human vs AI, AI vs human, human vs human and AI vs AI games
 - Boards from 13x13 to 19x19, or any size from 5x5 to 26x26 through the URL
 - A score bar with an evaluation of the position, a hint button and the winning line highlighted
-- The score bar can be hidden, or shown in a smart mode: not while you are to play, since it would give a hint, but while the AI plays, when replaying and once the game is over
+- The score bar can be hidden, or shown in a smart mode: not while you play, since it would give a hint, but when replaying, once the game is over, and when two AIs play one another
 - Replay of the game, by clicking a move of the history or with the ⏮ ◀ ▶ ⏭ buttons
 - Optional move numbers on the stones
 - Light, dark or system theme
@@ -38,7 +38,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 | `size`                | the board size, from 5 to 26                                  | `19`                            |
 | `dark`                | `1` for the dark theme, `0` for the light one                 | the system                      |
 | `moveNumbers`         | `1` to show the move numbers on the stones                    | `0`                             |
-| `scoreBar`            | `always`, `smart` (not on your turn) or `hidden`              | the saved choice, else `always` |
+| `scoreBar`            | `always`, `smart` (not while you play) or `hidden`            | the saved choice, else `always` |
 | `game`                | the moves, e.g. `J10_K11+J11`                                 | none                            |
 | `maximumThinkingTime` | the time the AI may think, in milliseconds                    | `2000`                          |
 | `playerColors`        | the stone colors, as hexadecimal, e.g. `000:fff`              | `000:fff`                       |

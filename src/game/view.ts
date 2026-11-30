@@ -94,30 +94,32 @@ export function getGameView(state: GameState) {
     hintIsPending: hintIsCurrent && state.hint === null,
     pending,
     scoreBar: getScoreBarDisplay(state.scoreBar, {
-      isHumanToPlay: !gameover && !draw && isHumanTurn(state.versus, turn),
+      isOver: gameover || draw,
       isReplaying,
+      isAiVsAi: state.versus === "aiAi",
     }),
   }
 }
 
 /**
  * Whether the score bar is shown, hidden while keeping its room, or absent.
- * In the smart mode, it is hidden while a human is to play in the live
- * game, as it would work as a hint, and shown while the AI plays, when the
- * game is over and when replaying. It keeps its room, so that the board
- * does not move at each turn.
+ * In the smart mode, it is hidden during a game a human plays, as it would
+ * work as a hint, even while the AI thinks. It is shown when replaying,
+ * once the game is over, and when two AIs play one another. Hidden, it
+ * keeps its room, so that the board does not move when it appears.
  */
 export function getScoreBarDisplay(
   mode: ScoreBar,
   {
-    isHumanToPlay,
+    isOver,
     isReplaying,
-  }: { isHumanToPlay: boolean; isReplaying: boolean },
+    isAiVsAi,
+  }: { isOver: boolean; isReplaying: boolean; isAiVsAi: boolean },
 ): "shown" | "hidden" | "absent" {
   if (mode === "hidden") {
     return "absent"
   }
-  if (mode === "smart" && isHumanToPlay && !isReplaying) {
+  if (mode === "smart" && !isOver && !isReplaying && !isAiVsAi) {
     return "hidden"
   }
   return "shown"

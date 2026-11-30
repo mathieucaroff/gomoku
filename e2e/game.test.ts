@@ -174,15 +174,15 @@ describe("score bar setting", () => {
     await close()
   })
 
-  test("Smart hides it on the human turn, without moving the board", async () => {
+  test("Smart hides it while a human plays, without moving the board", async () => {
     let { page, close } = await openPage(app, "?engine=pvsTwo")
     let top = await boardTop(page)
     await selectOption(page, "smart")
     expect(await barVisibility(page)).toBe("hidden")
     expect(await boardTop(page)).toBe(top)
-    // shown while the AI thinks, hidden again once it has played
+    // still hidden while the AI thinks, and once it has played
     await page.click(square(9, 9))
-    expect(await barVisibility(page)).toBe("visible")
+    expect(await barVisibility(page)).toBe("hidden")
     await page.waitForFunction(
       () => document.querySelectorAll("table.board .cross--2").length === 1,
       { timeout: 15_000 },
@@ -192,6 +192,18 @@ describe("score bar setting", () => {
     await page.click('button[title^="Previous move"]')
     expect(await barVisibility(page)).toBe("visible")
     await close()
+  })
+
+  test("Smart shows it once the game is over, and between two AIs", async () => {
+    let over = await openPage(
+      app,
+      "?scoreBar=smart&versus=humanHuman&game=A1_A2+B1_B2+C1_C2+D1_D2+E1",
+    )
+    expect(await barVisibility(over.page)).toBe("visible")
+    await over.close()
+    let aiAi = await openPage(app, "?scoreBar=smart&versus=aiAi")
+    expect(await barVisibility(aiAi.page)).toBe("visible")
+    await aiAi.close()
   })
 
   test("the scoreBar URL parameter sets the mode", async () => {

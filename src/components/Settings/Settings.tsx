@@ -99,10 +99,10 @@ export function Settings({ game }: { game: GomokuGame }) {
             actions.setScoreBar(event.target.value as ScoreBar)
           }
           value={state.scoreBar}
-          title="Smart: hidden while you are to play, as it would give a hint"
+          title="Smart: hidden while you play, as it would give a hint; shown when replaying, once the game is over, and between two AIs"
         >
           <option value="always">Always</option>
-          <option value="smart">Smart (not on your turn)</option>
+          <option value="smart">Smart (not while you play)</option>
           <option value="hidden">Hidden</option>
         </select>
       </div>

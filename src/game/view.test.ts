@@ -112,30 +112,39 @@ describe("getGameView", () => {
 })
 
 describe("getScoreBarDisplay", () => {
-  let display = (
-    mode: GameState["scoreBar"],
-    isHumanToPlay: boolean,
-    isReplaying = false,
-  ) => getScoreBarDisplay(mode, { isHumanToPlay, isReplaying })
+  let none = { isOver: false, isReplaying: false, isAiVsAi: false }
 
   test("always shows, or never, the score bar", () => {
-    expect(display("always", true)).toBe("shown")
-    expect(display("hidden", false)).toBe("absent")
+    expect(getScoreBarDisplay("always", none)).toBe("shown")
+    expect(getScoreBarDisplay("hidden", { ...none, isOver: true })).toBe(
+      "absent",
+    )
   })
-  test("smart hides it while a human is to play, except when replaying", () => {
-    expect(display("smart", true)).toBe("hidden")
-    expect(display("smart", false)).toBe("shown")
-    expect(display("smart", true, true)).toBe("shown")
+  test("smart only shows it after the game, when replaying, or between AIs", () => {
+    expect(getScoreBarDisplay("smart", none)).toBe("hidden")
+    expect(getScoreBarDisplay("smart", { ...none, isOver: true })).toBe("shown")
+    expect(getScoreBarDisplay("smart", { ...none, isReplaying: true })).toBe(
+      "shown",
+    )
+    expect(getScoreBarDisplay("smart", { ...none, isAiVsAi: true })).toBe(
+      "shown",
+    )
   })
   test("smart follows the game mode and the end of the game", () => {
-    let smart = (moves: string, versus: GameState["versus"]) =>
-      getGameView(makeState(moves, { versus, scoreBar: "smart" })).scoreBar
-    expect(smart("J10", "humanAi")).toBe("shown") // the AI is to play
-    expect(smart("J10 K11", "humanAi")).toBe("hidden") // the human is
-    expect(smart("J10 K11", "aiAi")).toBe("shown")
+    let smart = (
+      moves: string,
+      versus: GameState["versus"],
+      viewLength: number | null = null,
+    ) =>
+      getGameView(makeState(moves, { versus, scoreBar: "smart", viewLength }))
+        .scoreBar
+    expect(smart("J10", "humanAi")).toBe("hidden") // the AI thinks
+    expect(smart("J10 K11", "humanAi")).toBe("hidden") // the human plays
     expect(smart("J10 K11", "humanHuman")).toBe("hidden")
+    expect(smart("J10 K11", "aiAi")).toBe("shown")
+    expect(smart("J10 K11", "humanAi", 1)).toBe("shown") // replaying
     let won = "A1 A2 B1 B2 C1 C2 D1 D2 E1"
-    expect(smart(won, "humanHuman")).toBe("shown")
+    expect(smart(won, "humanAi")).toBe("shown")
   })
 })
 

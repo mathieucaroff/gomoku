@@ -31,8 +31,8 @@ export const VERSUS_ARRAY = [
 export type Versus = (typeof VERSUS_ARRAY)[number]
 
 /**
- * When the score bar shows: always, never, or smart: not while a human is
- * to play, as it would work as a hint
+ * When the score bar shows: always, never, or smart: not during a game a
+ * human plays, as it would work as a hint
  */
 export const SCORE_BAR_ARRAY = ["always", "smart", "hidden"] as const
 export type ScoreBar = (typeof SCORE_BAR_ARRAY)[number]
