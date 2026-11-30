@@ -4,13 +4,46 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 
 [![Game board](asset/screenshot/game.png)](https://gomoku.ea9c.com/)
 
+## Features
+
+- Five AI engines, from easy to very hard, which run in a Web Worker so the page stays responsive
+- Human vs AI, AI vs human, human vs human and AI vs AI games
+- Boards from 13x13 to 19x19, or any size from 5x5 to 26x26 through the URL
+- A score bar with an evaluation of the position, a hint button and the winning line highlighted
+- Replay of the game, by clicking a move of the history or with the ⏮ ◀ ▶ ⏭ buttons
+- Optional move numbers on the stones
+- Light, dark or system theme
+- The game in progress and the preferences are saved in the browser
+- Keyboard shortcuts: <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo, <kbd>[</kbd> and <kbd>]</kbd> for the previous and next move, the arrow keys to move on the board
+- On phones, a first tap shows the stone and a second tap plays it
+- Screen reader support: labelled squares and announced moves
+- Games can be exported and imported as text, or shared as a URL
+
 ## Alternative configurations
 
 - [You play first](https://gomokuai.vercel.app/)
 - [The AI plays first](https://gomokuai.vercel.app/?versus=aiHuman)
 - [Two AIs play against one another](https://gomokuai.vercel.app/?versus=aiAi)
-- [You play first and the AI is too defensive](https://gomokuai.vercel.app/?defensive)
-- [Play on a 15x15 board](https://gomokuai.vercel.app/?size=15) (any size from 5 to 26 works in the URL)
+- [You play first and the AI is too defensive](https://gomokuai.vercel.app/?engine=defensiveOne)
+- [Play on a 15x15 board](https://gomokuai.vercel.app/?size=15)
+
+### URL parameters
+
+| Parameter             | Values                                                        | Default    |
+| --------------------- | ------------------------------------------------------------- | ---------- |
+| `versus`              | `humanAi`, `aiHuman`, `humanHuman`, `aiAi`                    | `humanAi`  |
+| `engine`              | `defensiveOne`, `basicOne`, `pvsOne`, `basicTwo`, `pvsTwo`    | `basicOne` |
+| `secondEngine`        | `same`, or an engine, for the second AI of an AI vs AI game   | `same`     |
+| `size`                | the board size, from 5 to 26                                  | `19`       |
+| `dark`                | `1` for the dark theme, `0` for the light one                 | the system |
+| `moveNumbers`         | `1` to show the move numbers on the stones                    | `0`        |
+| `game`                | the moves, e.g. `J10_K11+J11`                                 | none       |
+| `maximumThinkingTime` | the time the AI may think, in milliseconds                    | `2000`     |
+| `playerColors`        | the stone colors, as hexadecimal, e.g. `000:fff`              | `000:fff`  |
+| `highlightColors`     | the colors of the winning line of each player, e.g. `0f0:0f0` | `0f0:0f0`  |
+| `verbose`             | `1` to log the search of the PVS engines in the console       | `0`        |
+
+The URL parameters take precedence over the game and preferences saved in the browser. Invalid values are ignored, with a warning in the console.
 
 ## AI algorithms
 
@@ -19,10 +52,10 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 The underlying principles of the Basic AI One are simple:
 
 - Identify all the groups of five aligned positions in the board, be it a vertical, horizontal or diagonal alignment.
-- For each color, figure out all the lines of five, four, three, two and one piece-s of that color which do not contain the other color
+- For each color, figure out all the lines of five, four, three, two and one pieces of that color which do not contain the other color
 - Play at the place of greatest priority.
 
-The priority of a position is a nine-uplet i.e. a series of ten numbers. The first is the number of lines of five that would be **completed** by playing there. The second is the number of lines of five that would be **prevented** by playing there. The third is the number of lines of four that would be completed. The fourth is the number of lines of four that would be prevented, and so on till the ninth.
+The priority of a position is a nine-uplet, i.e. a series of nine numbers. The first is the number of lines of five that would be **completed** by playing there. The second is the number of lines of five that would be **prevented** by playing there. The third is the number of lines of four that would be completed. The fourth is the number of lines of four that would be prevented, and so on till the ninth.
 
 ### Basic AI Two
 
@@ -32,4 +65,21 @@ The Basic AI Two wins more than 80% of the games against the Basic AI One when p
 
 ### PVS
 
-The PVS algorithm implemented in this game relies on a "Basic AI" as an heuristics which tells them in what order the moves should be examined. When the depth limit is reach, the Heuristic used to measure the value of a position is based on the outcome of the game: "loose", "draw" or "win", as well as the number of moves it took to reach that outcome. If the outcome is a draw, the position scores 0. If the outcome is a win, the position scores `2 ** (412 - (number of half-moves))`.
+The PVS algorithm implemented in this game relies on a "Basic AI" as a heuristic, which tells it in what order the moves should be examined. When the depth limit is reached, the heuristic used to measure the value of a position is based on the outcome of the game: "lose", "draw" or "win", as well as the number of moves it took to reach that outcome. If the outcome is a draw, the position scores 0. If the outcome is a win, the position scores `2 ** (412 - (number of half-moves))`.
+
+### Score bar
+
+The score bar above the board does not come from the engines: it is a quick static evaluation of the shown position (`src/core/evaluate.ts`). It weighs the lines of five each player can still complete, plus what having the move is worth. A five, or a four that cannot be stopped, is decisive.
+
+## Development
+
+The project uses [Bun](https://bun.sh/) and [Vite](https://vite.dev/).
+
+```sh
+bun install
+bun run dev        # development server
+bun run build      # production build, in dist/
+bun run preview    # serve the production build
+bun run typecheck  # TypeScript checks
+bun run check-knip # unused files, dependencies and exports
+```
