@@ -14,6 +14,7 @@
     "check-knip": "knip --dependencies --exports --include files --reporter ./knip-reporter.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test src",
+    "test:e2e": "vite build && bun test e2e",
     "prettier": "prettier"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "knip": "^6.49.0",
     "prettier": "^3.10.1",
+    "puppeteer-core": "^25.19.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
   }

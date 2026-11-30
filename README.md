@@ -82,5 +82,8 @@ bun run build      # production build, in dist/
 bun run preview    # serve the production build
 bun run typecheck  # TypeScript checks
 bun run test       # unit tests
+bun run test:e2e   # end-to-end tests, in Chrome, Chromium or Edge
 bun run check-knip # unused files, dependencies and exports
 ```
+
+The end-to-end tests build the app, serve it and drive the browser installed on the machine. Set `CHROME_PATH` if it is not found.

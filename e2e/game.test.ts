@@ -1,0 +1,150 @@
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  setDefaultTimeout,
+  test,
+} from "bun:test"
+import {
+  App,
+  boardRows,
+  clickButton,
+  countStones,
+  openPage,
+  selectOption,
+  square,
+  startApp,
+} from "./app"
+
+setDefaultTimeout(30_000)
+let app: App
+beforeAll(async () => {
+  app = await startApp()
+})
+afterAll(() => app.stop())
+
+describe("playing against the AI", () => {
+  test("the AI answers a move, while saying it is thinking", async () => {
+    let { page, errors, close } = await openPage(app, "?engine=pvsTwo")
+    expect(await boardRows(page)).toBe(19)
+    await page.click(square(9, 9))
+    await page.waitForFunction(() =>
+      document.querySelector(".info")?.textContent?.includes("thinking"),
+    )
+    await page.waitForFunction(
+      () => document.querySelectorAll("table.board .cross--2").length === 1,
+      { timeout: 15_000 },
+    )
+    expect(await countStones(page)).toBe(2)
+    expect(errors).toEqual([])
+    await close()
+  })
+
+  test("the hover preview shows a stone of the color to play", async () => {
+    let { page, close } = await openPage(app)
+    await page.hover(square(3, 3))
+    let style = await page.$eval(square(3, 3), (e) => {
+      let s = getComputedStyle(e)
+      return { background: s.backgroundColor, opacity: s.opacity }
+    })
+    expect(style).toEqual({ background: "rgb(0, 0, 0)", opacity: "0.5" })
+    await close()
+  })
+
+  test("the hint marks the move the engine suggests", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman&game=J10_K11")
+    await clickButton(page, "Hint")
+    await page.waitForSelector("table.board .cross--hint")
+    expect((await page.$$("table.board .cross--hint")).length).toBe(1)
+    await close()
+  })
+
+  test("the game is saved and resumed", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman")
+    await page.click(square(9, 9))
+    await page.click(square(10, 10))
+    await page.reload({ waitUntil: "networkidle0" })
+    expect(await countStones(page)).toBe(2)
+    await close()
+  })
+
+  test("changing the board size starts a new game", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman")
+    await page.click(square(9, 9))
+    await selectOption(page, "13")
+    expect(await boardRows(page)).toBe(13)
+    expect(await countStones(page)).toBe(0)
+    await close()
+  })
+
+  test("AI vs AI plays on a 5x5 board", async () => {
+    let { page, errors, close } = await openPage(app, "?size=5&versus=aiAi")
+    expect(await boardRows(page)).toBe(5)
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll(
+          "table.board .cross--1, table.board .cross--2",
+        ).length >= 4,
+    )
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
+describe("the end of the game", () => {
+  const won = "?versus=humanHuman&game=A1_A2+B1_B2+C1_C2+D1_D2+E1"
+
+  test("highlights the winning five and fills the score bar", async () => {
+    let { page, close } = await openPage(app, won)
+    expect((await page.$$("table.board .cross--winning")).length).toBe(5)
+    expect(await page.$(".game-status-modal")).not.toBeNull()
+    let width = await page.$eval(
+      ".horizontalScoreBar .first",
+      (e) => (e as HTMLElement).style.width,
+    )
+    expect(width).toBe("100%")
+    await close()
+  })
+
+  test("the modal closes with its button or Escape", async () => {
+    let { page, close } = await openPage(app, won)
+    await page.click(".modal-close")
+    expect(await page.$(".game-status-modal")).toBeNull()
+    await page.reload({ waitUntil: "networkidle0" })
+    expect(await page.$(".game-status-modal")).not.toBeNull()
+    await page.keyboard.press("Escape")
+    expect(await page.$(".game-status-modal")).toBeNull()
+    await close()
+  })
+})
+
+describe("move numbers", () => {
+  test("show on the stones when checked, and are remembered", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman&game=J10_K11")
+    await page.click("input[type=checkbox]")
+    let labels = await page.$$eval(
+      "table.board .cross--1, table.board .cross--2",
+      (list) => list.map((e) => e.textContent),
+    )
+    expect(labels.sort()).toEqual(["1", "2"])
+    await page.reload({ waitUntil: "networkidle0" })
+    expect(
+      await page.$eval("input[type=checkbox]", (e) => (e as HTMLInputElement).checked),
+    ).toBe(true)
+    await close()
+  })
+})
+
+describe("screen readers", () => {
+  test("squares are labelled and moves announced", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman&game=J10_K11+J11")
+    let label = (x: number, y: number) =>
+      page.$eval(square(x, y), (e) => e.getAttribute("aria-label"))
+    expect(await label(0, 0)).toBe("A1, empty")
+    expect(await label(9, 10)).toBe("J11, black, move 3, last move")
+    let status = await page.$eval('[role="status"]', (e) => e.textContent)
+    expect(status).toBe("Move 3: black at J11.")
+    await close()
+  })
+})
