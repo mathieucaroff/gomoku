@@ -3,10 +3,8 @@
 // terminating the worker.
 
 import { getBoard, getTurn } from "./board"
-import { GomokuAiOne } from "./core/gomokuAiOne"
-import { GomokuAiTwo } from "./core/gomokuAiTwo"
-import { GomokuPvs } from "./core/pvs/gomokuPvsAi"
-import { Board, Engine, GetMoveOutput, Position, Turn } from "./type"
+import { createEngine } from "./core/createEngine"
+import { Engine, GetMoveOutput, Position } from "./type"
 
 export interface AiRequest {
   engine: Engine
@@ -17,46 +15,6 @@ export interface AiRequest {
 }
 
 export type AiResponse = GetMoveOutput
-
-function createEngine(
-  engine: Engine,
-  board: Board,
-  turn: Turn,
-  moveHistory: Position[],
-  verbose: boolean,
-) {
-  switch (engine) {
-    case "basicOne":
-      return new GomokuAiOne(board, turn, moveHistory)
-    case "basicTwo":
-      return new GomokuAiTwo(board, turn, moveHistory)
-    case "defensiveOne":
-      return new GomokuAiOne(board, turn, moveHistory, true)
-    case "pvsOne":
-      return new GomokuPvs(board, turn, {
-        basicEngine: new GomokuAiOne(board, turn, moveHistory),
-        moveHistory,
-        verbose,
-        dynamicLimit: (depth: number, moveCount: number) =>
-          depth === 0 ? 9 : Math.max(1, 2 + Math.min(moveCount / 2, 4) - depth),
-      })
-    case "pvsTwo":
-      return new GomokuPvs(board, turn, {
-        basicEngine: new GomokuAiTwo(board, turn, moveHistory),
-        moveHistory,
-        verbose,
-        dynamicLimit: (depth: number, moveCount: number) => {
-          if (depth > 5) {
-            return 1
-          }
-          if (moveCount < 6) {
-            return [12, 4, 3, 2, 1, 1][depth]
-          }
-          return Math.max(1, 6 - depth)
-        },
-      })
-  }
-}
 
 self.onmessage = (event: MessageEvent<AiRequest>) => {
   let { engine, size, moveHistory, maximumThinkingTime, verbose } = event.data

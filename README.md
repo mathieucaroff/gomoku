@@ -81,5 +81,6 @@ bun run dev        # development server
 bun run build      # production build, in dist/
 bun run preview    # serve the production build
 bun run typecheck  # TypeScript checks
+bun run test       # unit tests
 bun run check-knip # unused files, dependencies and exports
 ```

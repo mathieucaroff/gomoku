@@ -18,7 +18,7 @@ export function isHumanTurn(versus: Versus, turn: Turn) {
  * human's turn: 1 move back while the AI is thinking or after the human won,
  * 2 moves back otherwise.
  */
-function getUndoCount(versus: Versus, moveCount: number) {
+export function getUndoCount(versus: Versus, moveCount: number) {
   if (versus === "humanAi" || versus === "aiHuman") {
     let humanParity = versus === "humanAi" ? 0 : 1
     if ((moveCount - 1) % 2 !== humanParity) {

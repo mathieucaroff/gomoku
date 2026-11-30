@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "check-knip": "knip --dependencies --exports --include files --reporter ./knip-reporter.ts",
     "typecheck": "tsc --noEmit",
+    "test": "bun test src",
     "prettier": "prettier"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
