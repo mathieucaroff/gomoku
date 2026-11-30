@@ -2,7 +2,7 @@ import React from "react"
 import { BOARD_SIZE_OPTIONS } from "../../board"
 import { Theme } from "../../game/state"
 import { GomokuGame } from "../../game/useGomokuGame"
-import { Engine, Versus } from "../../type"
+import { Engine, ScoreBar, Versus } from "../../type"
 import { UrlExportButton } from "../UrlExportButton/UrlExportButton"
 
 const versusOptionArray: Record<Versus, string> = {
@@ -93,6 +93,20 @@ export function Settings({ game }: { game: GomokuGame }) {
         </label>
       </div>
       <div>
+        Score bar:{" "}
+        <select
+          onChange={(event) =>
+            actions.setScoreBar(event.target.value as ScoreBar)
+          }
+          value={state.scoreBar}
+          title="Smart: hidden while you are to play, as it would give a hint"
+        >
+          <option value="always">Always</option>
+          <option value="smart">Smart (not on your turn)</option>
+          <option value="hidden">Hidden</option>
+        </select>
+      </div>
+      <div>
         Theme:{" "}
         <select
           onChange={(event) => actions.setTheme(event.target.value as Theme)}
@@ -112,6 +126,7 @@ export function Settings({ game }: { game: GomokuGame }) {
             "size",
             "dark",
             "moveNumbers",
+            "scoreBar",
           ]}
           targetObject={{
             ...state,

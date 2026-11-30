@@ -56,12 +56,17 @@ describe("preferences", () => {
   test("are saved one at a time, keeping the others", () => {
     savePreferences({ theme: "dark" })
     savePreferences({ moveNumbers: true })
-    expect(loadPreferences()).toEqual({ theme: "dark", moveNumbers: true })
+    savePreferences({ scoreBar: "smart" })
+    expect(loadPreferences()).toEqual({
+      theme: "dark",
+      moveNumbers: true,
+      scoreBar: "smart",
+    })
   })
   test("ignore invalid values", () => {
     storage.set(
       "gomoku.preferences",
-      JSON.stringify({ theme: "pink", moveNumbers: "yes" }),
+      JSON.stringify({ theme: "pink", moveNumbers: "yes", scoreBar: "x" }),
     )
     expect(loadPreferences()).toEqual({})
   })

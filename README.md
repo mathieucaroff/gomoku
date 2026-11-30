@@ -10,6 +10,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 - Human vs AI, AI vs human, human vs human and AI vs AI games
 - Boards from 13x13 to 19x19, or any size from 5x5 to 26x26 through the URL
 - A score bar with an evaluation of the position, a hint button and the winning line highlighted
+- The score bar can be hidden, or shown in a smart mode: not while you are to play, since it would give a hint, but while the AI plays, when replaying and once the game is over
 - Replay of the game, by clicking a move of the history or with the ⏮ ◀ ▶ ⏭ buttons
 - Optional move numbers on the stones
 - Light, dark or system theme
@@ -29,19 +30,20 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 
 ### URL parameters
 
-| Parameter             | Values                                                        | Default    |
-| --------------------- | ------------------------------------------------------------- | ---------- |
-| `versus`              | `humanAi`, `aiHuman`, `humanHuman`, `aiAi`                    | `humanAi`  |
-| `engine`              | `defensiveOne`, `basicOne`, `pvsOne`, `basicTwo`, `pvsTwo`    | `basicOne` |
-| `secondEngine`        | `same`, or an engine, for the second AI of an AI vs AI game   | `same`     |
-| `size`                | the board size, from 5 to 26                                  | `19`       |
-| `dark`                | `1` for the dark theme, `0` for the light one                 | the system |
-| `moveNumbers`         | `1` to show the move numbers on the stones                    | `0`        |
-| `game`                | the moves, e.g. `J10_K11+J11`                                 | none       |
-| `maximumThinkingTime` | the time the AI may think, in milliseconds                    | `2000`     |
-| `playerColors`        | the stone colors, as hexadecimal, e.g. `000:fff`              | `000:fff`  |
-| `highlightColors`     | the colors of the winning line of each player, e.g. `0f0:0f0` | `0f0:0f0`  |
-| `verbose`             | `1` to log the search of the PVS engines in the console       | `0`        |
+| Parameter             | Values                                                        | Default                         |
+| --------------------- | ------------------------------------------------------------- | ------------------------------- |
+| `versus`              | `humanAi`, `aiHuman`, `humanHuman`, `aiAi`                    | `humanAi`                       |
+| `engine`              | `defensiveOne`, `basicOne`, `pvsOne`, `basicTwo`, `pvsTwo`    | `basicOne`                      |
+| `secondEngine`        | `same`, or an engine, for the second AI of an AI vs AI game   | `same`                          |
+| `size`                | the board size, from 5 to 26                                  | `19`                            |
+| `dark`                | `1` for the dark theme, `0` for the light one                 | the system                      |
+| `moveNumbers`         | `1` to show the move numbers on the stones                    | `0`                             |
+| `scoreBar`            | `always`, `smart` (not on your turn) or `hidden`              | the saved choice, else `always` |
+| `game`                | the moves, e.g. `J10_K11+J11`                                 | none                            |
+| `maximumThinkingTime` | the time the AI may think, in milliseconds                    | `2000`                          |
+| `playerColors`        | the stone colors, as hexadecimal, e.g. `000:fff`              | `000:fff`                       |
+| `highlightColors`     | the colors of the winning line of each player, e.g. `0f0:0f0` | `0f0:0f0`                       |
+| `verbose`             | `1` to log the search of the PVS engines in the console       | `0`                             |
 
 The URL parameters take precedence over the game and preferences saved in the browser. Invalid values are ignored, with a warning in the console.
 

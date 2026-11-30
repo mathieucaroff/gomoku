@@ -69,11 +69,17 @@ export function Board({ game }: { game: GomokuGame }) {
       }}
     >
       <thead>
-        <tr>
-          <td colSpan={state.size + 2} style={{ padding: "0" }}>
-            <HorizontalScoreBar score={view.score} />
-          </td>
-        </tr>
+        {view.scoreBar !== "absent" && (
+          <tr
+            style={{
+              visibility: view.scoreBar === "hidden" ? "hidden" : undefined,
+            }}
+          >
+            <td colSpan={state.size + 2} style={{ padding: "0" }}>
+              <HorizontalScoreBar score={view.score} />
+            </td>
+          </tr>
+        )}
         {horizontalHeader}
       </thead>
       <tbody>

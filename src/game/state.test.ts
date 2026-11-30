@@ -17,6 +17,7 @@ const defaultConfig: GomokuConfig = {
   dark: undefined,
   verbose: false,
   moveNumbers: false,
+  scoreBar: undefined,
   playerColors: "000:fff",
   highlightColors: "0f0:0f0",
   game: "",
@@ -38,6 +39,7 @@ describe("createInitialState", () => {
     expect(state.versus).toBe("humanAi")
     expect(state.theme).toBe("system")
     expect(state.moveNumbers).toBe(false)
+    expect(state.scoreBar).toBe("always")
     expect(state.viewLength).toBeNull()
   })
 
@@ -98,5 +100,14 @@ describe("createInitialState", () => {
     state = createInitialState(config, "?dark=0&moveNumbers=0")
     expect(state.theme).toBe("light")
     expect(state.moveNumbers).toBe(false)
+  })
+
+  test("uses the saved score bar mode, unless the URL gives one", () => {
+    savePreferences({ scoreBar: "smart" })
+    expect(createInitialState(defaultConfig, "").scoreBar).toBe("smart")
+    let config = { ...defaultConfig, scoreBar: "hidden" as const }
+    expect(createInitialState(config, "?scoreBar=hidden").scoreBar).toBe(
+      "hidden",
+    )
   })
 })

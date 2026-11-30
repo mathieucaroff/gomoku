@@ -1,5 +1,13 @@
 import { exportGame, importGame } from "./exportImport"
-import { Engine, ENGINE_ARRAY, Position, Versus, VERSUS_ARRAY } from "./type"
+import {
+  Engine,
+  ENGINE_ARRAY,
+  Position,
+  SCORE_BAR_ARRAY,
+  ScoreBar,
+  Versus,
+  VERSUS_ARRAY,
+} from "./type"
 
 const STORAGE_KEY = "gomoku.game"
 
@@ -59,6 +67,7 @@ const PREFERENCES_KEY = "gomoku.preferences"
 export interface Preferences {
   theme: "system" | "light" | "dark"
   moveNumbers: boolean
+  scoreBar: ScoreBar
 }
 
 /** The saved preferences, each one only if it is valid */
@@ -71,6 +80,9 @@ export function loadPreferences(): Partial<Preferences> {
     }
     if (typeof saved.moveNumbers === "boolean") {
       preferences.moveNumbers = saved.moveNumbers
+    }
+    if (SCORE_BAR_ARRAY.includes(saved.scoreBar)) {
+      preferences.scoreBar = saved.scoreBar
     }
     return preferences
   } catch {

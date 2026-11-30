@@ -1,7 +1,7 @@
 import { parseBoardSize } from "../board"
 import { exportGame, importGame } from "../exportImport"
 import { loadPreferences, loadSavedGame } from "../persistence"
-import { Engine, GomokuConfig, Position, Versus } from "../type"
+import { Engine, GomokuConfig, Position, ScoreBar, Versus } from "../type"
 
 export type Theme = "system" | "light" | "dark"
 
@@ -12,6 +12,7 @@ export interface GameState {
   versus: Versus
   size: number
   moveNumbers: boolean
+  scoreBar: ScoreBar
   moveHistory: Position[]
   /** The number of moves shown when replaying; null follows the game */
   viewLength: number | null
@@ -85,6 +86,7 @@ export function createInitialState(
     moveNumbers: fromUrl("moveNumbers")
       ? !!+config.moveNumbers
       : (preferences.moveNumbers ?? false),
+    scoreBar: config.scoreBar ?? preferences.scoreBar ?? "always",
     moveHistory,
     viewLength: null,
     hintFor: null,

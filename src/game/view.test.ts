@@ -4,6 +4,7 @@ import { GameState } from "./state"
 import {
   getAnnouncement,
   getGameView,
+  getScoreBarDisplay,
   getSquareLabel,
   getUndoCount,
   isHumanTurn,
@@ -17,6 +18,7 @@ function makeState(moves: string, changes: Partial<GameState> = {}) {
     versus: "humanHuman",
     size: 19,
     moveNumbers: false,
+    scoreBar: "always",
     moveHistory: importGame(moves, changes.size ?? 19),
     viewLength: null,
     hintFor: null,
@@ -106,6 +108,34 @@ describe("getGameView", () => {
     expect(getGameView({ ...state, pending }).pending).toEqual({ x: 0, y: 0 })
     let otherLength = { ...pending, forLength: 0 }
     expect(getGameView({ ...state, pending: otherLength }).pending).toBeNull()
+  })
+})
+
+describe("getScoreBarDisplay", () => {
+  let display = (
+    mode: GameState["scoreBar"],
+    isHumanToPlay: boolean,
+    isReplaying = false,
+  ) => getScoreBarDisplay(mode, { isHumanToPlay, isReplaying })
+
+  test("always shows, or never, the score bar", () => {
+    expect(display("always", true)).toBe("shown")
+    expect(display("hidden", false)).toBe("absent")
+  })
+  test("smart hides it while a human is to play, except when replaying", () => {
+    expect(display("smart", true)).toBe("hidden")
+    expect(display("smart", false)).toBe("shown")
+    expect(display("smart", true, true)).toBe("shown")
+  })
+  test("smart follows the game mode and the end of the game", () => {
+    let smart = (moves: string, versus: GameState["versus"]) =>
+      getGameView(makeState(moves, { versus, scoreBar: "smart" })).scoreBar
+    expect(smart("J10", "humanAi")).toBe("shown") // the AI is to play
+    expect(smart("J10 K11", "humanAi")).toBe("hidden") // the human is
+    expect(smart("J10 K11", "aiAi")).toBe("shown")
+    expect(smart("J10 K11", "humanHuman")).toBe("hidden")
+    let won = "A1 A2 B1 B2 C1 C2 D1 D2 E1"
+    expect(smart(won, "humanHuman")).toBe("shown")
   })
 })
 

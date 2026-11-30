@@ -30,6 +30,13 @@ export const VERSUS_ARRAY = [
 ] as const
 export type Versus = (typeof VERSUS_ARRAY)[number]
 
+/**
+ * When the score bar shows: always, never, or smart: not while a human is
+ * to play, as it would work as a hint
+ */
+export const SCORE_BAR_ARRAY = ["always", "smart", "hidden"] as const
+export type ScoreBar = (typeof SCORE_BAR_ARRAY)[number]
+
 export interface GomokuEngine {
   getMove(remaining: () => number, beginning: number): GetMoveOutput
 }
@@ -78,6 +85,8 @@ export interface GomokuConfig {
   dark: boolean | number | undefined
   verbose: boolean
   moveNumbers: boolean | number
+  /** undefined to use the saved preference */
+  scoreBar: ScoreBar | undefined
   playerColors: string
   highlightColors: string
   game: string

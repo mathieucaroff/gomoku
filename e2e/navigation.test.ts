@@ -97,7 +97,10 @@ describe("keyboard shortcuts", () => {
 
 describe("export to the URL", () => {
   test("the game export includes the board size", async () => {
-    let { page, close } = await openPage(app, "?size=13&versus=humanHuman&game=A1")
+    let { page, close } = await openPage(
+      app,
+      "?size=13&versus=humanHuman&game=A1",
+    )
     await clickButton(page, "Export to URL")
     // read in the page: page.url() follows history.pushState asynchronously
     let url = new URL(await page.evaluate(() => location.href))

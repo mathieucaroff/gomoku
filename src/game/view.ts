@@ -1,6 +1,6 @@
 import { findWinningLines, getBoard, getTurn, isDraw } from "../board"
 import { evaluate } from "../core/evaluate"
-import { Position, Turn, Versus } from "../type"
+import { Position, ScoreBar, Turn, Versus } from "../type"
 import { positionToString, STONE_NAME } from "../utils"
 import { GameState } from "./state"
 
@@ -93,7 +93,34 @@ export function getGameView(state: GameState) {
     hintIsCurrent,
     hintIsPending: hintIsCurrent && state.hint === null,
     pending,
+    scoreBar: getScoreBarDisplay(state.scoreBar, {
+      isHumanToPlay: !gameover && !draw && isHumanTurn(state.versus, turn),
+      isReplaying,
+    }),
   }
+}
+
+/**
+ * Whether the score bar is shown, hidden while keeping its room, or absent.
+ * In the smart mode, it is hidden while a human is to play in the live
+ * game, as it would work as a hint, and shown while the AI plays, when the
+ * game is over and when replaying. It keeps its room, so that the board
+ * does not move at each turn.
+ */
+export function getScoreBarDisplay(
+  mode: ScoreBar,
+  {
+    isHumanToPlay,
+    isReplaying,
+  }: { isHumanToPlay: boolean; isReplaying: boolean },
+): "shown" | "hidden" | "absent" {
+  if (mode === "hidden") {
+    return "absent"
+  }
+  if (mode === "smart" && isHumanToPlay && !isReplaying) {
+    return "hidden"
+  }
+  return "shown"
 }
 
 export type GameView = ReturnType<typeof getGameView>

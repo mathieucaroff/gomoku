@@ -4,7 +4,7 @@ import { getTurn } from "../board"
 import { exportGame, importGame } from "../exportImport"
 import { useSystemDark } from "../lib/useSystemDark"
 import { savePreferences, saveGame } from "../persistence"
-import { Engine, GomokuConfig, Position, Versus } from "../type"
+import { Engine, GomokuConfig, Position, ScoreBar, Versus } from "../type"
 import { pickRandom } from "../utils"
 import { createInitialState, GameState, Theme } from "./state"
 import { getGameView, isHumanTurn } from "./view"
@@ -78,6 +78,10 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
     setMoveNumbers: (moveNumbers: boolean) => {
       savePreferences({ moveNumbers })
       setState((state) => ({ ...state, moveNumbers }))
+    },
+    setScoreBar: (scoreBar: ScoreBar) => {
+      savePreferences({ scoreBar })
+      setState((state) => ({ ...state, scoreBar }))
     },
     play,
     /**

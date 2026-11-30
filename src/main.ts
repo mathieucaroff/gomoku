@@ -9,7 +9,14 @@ import { ensureSpacelessURL, resolveSearch } from "./lib/urlParameter"
 
 import { DEFAULT_BOARD_SIZE } from "./board"
 import "./style.css"
-import { ENGINE_ARRAY, GomokuConfig, Versus, VERSUS_ARRAY } from "./type"
+import {
+  ENGINE_ARRAY,
+  GomokuConfig,
+  SCORE_BAR_ARRAY,
+  ScoreBar,
+  Versus,
+  VERSUS_ARRAY,
+} from "./type"
 
 const defaultConfig: GomokuConfig = {
   engine: "basicOne",
@@ -21,6 +28,7 @@ const defaultConfig: GomokuConfig = {
   dark: undefined,
   verbose: false,
   moveNumbers: false,
+  scoreBar: undefined,
   playerColors: "000:fff",
   highlightColors: "0f0:0f0",
   game: "",
@@ -60,6 +68,10 @@ function getConfig(location: Location): GomokuConfig {
       (v) => v === "same" || ENGINE_ARRAY.includes(v as any),
     ),
     versus: checked("versus", (v) => VERSUS_ARRAY.includes(v as Versus)),
+    scoreBar: checked(
+      "scoreBar",
+      (v) => v === undefined || SCORE_BAR_ARRAY.includes(v as ScoreBar),
+    ),
     maximumThinkingTime: checked(
       "maximumThinkingTime",
       (v) => typeof v === "number" && v > 0 && Number.isFinite(v),
