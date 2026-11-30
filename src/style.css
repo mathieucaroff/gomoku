@@ -174,8 +174,6 @@ table.board .cross--hint {
 /* the stones of the winning line of five */
 .cross--winning {
     /* above the neighbouring squares, so the glow is not covered */
-    position: relative;
-    z-index: 1;
     box-shadow:
         0 0 0 3px var(--first-highlight-color),
         0 0 8px 3px var(--first-highlight-color);
