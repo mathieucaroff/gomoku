@@ -36,6 +36,9 @@ html {
     font-family: RobotoFont, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--background-color);
     color: var(--foreground-color);
+    /* the scrollbars, the select lists and the checkbox of the browser
+       follow the theme of the page, rather than the one of the system */
+    color-scheme: light;
 }
 
 body {
@@ -189,6 +192,7 @@ html.dark {
     --foreground-color: #fff;
     --background-color: #181a1b;
     --board-color: #333;
+    color-scheme: dark;
 }
 html.dark button,
 html.dark textarea,

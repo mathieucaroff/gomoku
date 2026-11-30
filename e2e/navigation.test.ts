@@ -141,6 +141,28 @@ describe("theme", () => {
   })
 })
 
+describe("browser parts of the theme", () => {
+  test("color-scheme and theme-color follow the theme, not the system", async () => {
+    let { page, close } = await openPage(app, "?dark=1", {
+      colorScheme: "light",
+    })
+    let read = () =>
+      page.evaluate(() => ({
+        colorScheme: getComputedStyle(document.documentElement).colorScheme,
+        themeColor: document
+          .querySelector('meta[name="theme-color"]')
+          ?.getAttribute("content"),
+      }))
+    expect(await read()).toEqual({ colorScheme: "dark", themeColor: "#181a1b" })
+    await selectOption(page, "light")
+    expect(await read()).toEqual({
+      colorScheme: "light",
+      themeColor: "#ffffff",
+    })
+    await close()
+  })
+})
+
 describe("invalid URL parameters", () => {
   for (let query of [
     "?engine=foo",

@@ -188,6 +188,10 @@ function useTheme(
   let dark = state.theme === "system" ? systemDark : state.theme === "dark"
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", dark)
+    // the browser bar on phones takes the background color of the page
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", dark ? "#181a1b" : "#ffffff")
 
     let [playerOneColor, playerTwoColor] = config.playerColors.split(":")
     let [playerOneHighlightColor, playerTwoHighlightColor] =
