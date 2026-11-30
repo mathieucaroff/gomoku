@@ -2,7 +2,7 @@ export type InfoObject<T> = {
   [K in keyof T]: (param: Indirect<T>) => T[K]
 }
 
-export type Indirect<T> = {
+type Indirect<T> = {
   [K in keyof T]: () => T[K]
 }
 

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // the build output, which knip does not see as ignored by the /*/ pattern
+  // of .gitignore
+  "ignore": ["dist/**"],
+  // used in vite.config.ts, which knip loads without counting its imports
+  "ignoreDependencies": ["@vitejs/plugin-react"],
+}

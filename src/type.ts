@@ -1,17 +1,12 @@
 export type Turn = 1 | 2
 
-export type Square = 0 | 1 | 2
+type Square = 0 | 1 | 2
 
 export type Board = Square[][]
 
 export interface Position {
   x: number
   y: number
-}
-
-export interface ClientPos {
-  clientX: number
-  clientY: number
 }
 
 export type Move = Position & { potential: number }

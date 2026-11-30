@@ -37,6 +37,9 @@ export default function (options: ReporterOptions) {
       return
     }
     Object.entries(record).forEach(([filename, issueObject]) => {
+      if (Object.keys(issueObject).length === 0) {
+        return // its issues are all ignored by the configuration
+      }
       console.log(`  ${filename}`)
       Object.entries(issueObject).forEach(([symbol, issue]) => {
         let suffix = ""

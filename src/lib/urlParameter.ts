@@ -8,37 +8,6 @@ export let ensureSpacelessURL = (location: Location) => {
   }
 }
 
-export let resolveHash = <T>(
-  location: Location,
-  defaultConfig: InfoObject<T>,
-) => {
-  let infoObject = { ...defaultConfig }
-
-  // populate config with keys and key-value pairs from the URL
-  location.hash
-    .split("#")
-    .slice(1)
-    .forEach((piece) => {
-      let key: string
-      let valueList: string[]
-      let value: any
-      if (piece.includes("=")) {
-        ;[key, ...valueList] = piece.split("=")
-        value = valueList.join("=")
-        if (!isNaN(value)) {
-          value = +value
-        }
-      } else {
-        key = piece
-        value = true
-      }
-
-      ;(infoObject as any)[key] = () => value
-    })
-
-  return indirectResolve<T>(infoObject)
-}
-
 export let resolveSearch = <T>(
   location: Location,
   defaultConfig: InfoObject<T>,

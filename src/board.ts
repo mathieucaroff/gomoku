@@ -1,9 +1,9 @@
 import { Board, Position, Turn } from "./type"
 
 export const DEFAULT_BOARD_SIZE = 19
-export const MINIMUM_BOARD_SIZE = 5
+const MINIMUM_BOARD_SIZE = 5
 // Columns are labelled with a single letter, from A to Z
-export const MAXIMUM_BOARD_SIZE = 26
+const MAXIMUM_BOARD_SIZE = 26
 // The sizes offered in the UI; other sizes can be set from the URL
 export const BOARD_SIZE_OPTIONS = [13, 15, 17, 19]
 

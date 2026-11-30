@@ -29,10 +29,6 @@
             2px
     );
     --board-th-height: 21px;
-    --board-height: calc(
-        var(--board-size) * (var(--cross-side) + 2px) + 2 *
-            var(--board-th-height)
-    );
 }
 
 html {
@@ -50,10 +46,6 @@ h1 {
     font-family: PrismaFont;
     font-size: 55px;
     margin: 0;
-}
-
-.invisible {
-    visibility: hidden;
 }
 
 /* a */
@@ -334,19 +326,12 @@ table.board th {
     opacity: 0.8;
 }
 
-/* zoom area */
+/* the page is as wide as its content: on screens a bit too narrow, it
+   scrolls rather than squeezing the board (see the narrow screen layout) */
 html {
     width: max-content;
 }
 
-.zoomArea {
-    overflow: hidden;
-    height: calc(100lvh - var(--board-height) - 12px);
-}
-
-.cursorCross {
-    transform: translate(calc(50% - 100px / 2), -405px);
-}
 /* keyboard shortcuts */
 .shortcuts {
     max-width: 300px;
