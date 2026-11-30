@@ -1,0 +1,108 @@
+import React, { useEffect, useRef } from "react"
+import { GomokuGame } from "../../game/useGomokuGame"
+import { Position, Turn } from "../../type"
+import { pairs, positionToString } from "../../utils"
+import { Cross } from "../Cross/Cross"
+
+const historyColgroup = (
+  <colgroup>
+    <col span={1} style={{ width: "14%" }} />
+    <col span={1} style={{ width: "43%" }} />
+    <col span={1} style={{ width: "43%" }} />
+  </colgroup>
+)
+
+/** The replay buttons and the moves, which show their position when clicked */
+export function History({ game }: { game: GomokuGame }) {
+  let { state, view, actions } = game
+  let { shownLength, isReplaying } = view
+
+  // Scroll down when a row is added
+  let historyBodyRef = useRef<HTMLTableElement>(null)
+  let lastHistoryHalfLengthRef = useRef(state.moveHistory.length)
+  useEffect(() => {
+    let halfLength = Math.floor((state.moveHistory.length + 1) / 2)
+    if (halfLength > lastHistoryHalfLengthRef.current) {
+      historyBodyRef.current?.scrollTo(0, historyBodyRef.current.scrollHeight)
+    }
+    lastHistoryHalfLengthRef.current = halfLength
+  }, [state.moveHistory.length])
+
+  let renderMove = (move: Position, index: number) => (
+    <td
+      className={
+        isReplaying && shownLength === index + 1 ? "history-shown" : ""
+      }
+    >
+      <button
+        className="history-move"
+        title="Show the position after this move"
+        onClick={() => actions.showPosition(index + 1)}
+      >
+        <Cross value={((index % 2) + 1) as Turn} textual />{" "}
+        {positionToString(move)}
+      </button>
+    </td>
+  )
+
+  return (
+    <div className="historyContainer">
+      <div className="replay">
+        <button
+          title="First position"
+          disabled={shownLength === 0}
+          onClick={() => actions.showPosition(0)}
+        >
+          ⏮
+        </button>
+        <button
+          title="Previous move ([)"
+          disabled={shownLength === 0}
+          onClick={() => actions.showPosition(shownLength - 1)}
+        >
+          ◀
+        </button>
+        <button
+          title="Next move (])"
+          disabled={!isReplaying}
+          onClick={() => actions.showPosition(shownLength + 1)}
+        >
+          ▶
+        </button>
+        <button
+          title="Current position"
+          disabled={!isReplaying}
+          onClick={() => actions.showPosition(Infinity)}
+        >
+          ⏭
+        </button>{" "}
+        {isReplaying && (
+          <span>
+            move {shownLength} of {state.moveHistory.length}
+          </span>
+        )}
+      </div>
+      <table className="history history-header">
+        {historyColgroup}
+        <thead>
+          <tr>
+            <th>n°</th>
+            <th colSpan={2}>move</th>
+          </tr>
+        </thead>
+      </table>
+      <table className="history history-body" ref={historyBodyRef}>
+        {historyColgroup}
+        <tbody>
+          {pairs(state.moveHistory).map(([a, b], k) => (
+            <tr key={k}>
+              <td>{k + 1}</td>
+              {renderMove(a, 2 * k)}
+              {b ? renderMove(b, 2 * k + 1) : <td />}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

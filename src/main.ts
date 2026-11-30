@@ -2,7 +2,7 @@ import { createElement } from "react"
 import { createRoot } from "react-dom/client"
 
 import * as packageInfo from "../package.json"
-import { Game } from "./game"
+import { Game } from "./game/Game"
 import { githubCornerHTML } from "./lib/githubCorner"
 import { createStyleSheet } from "./lib/styleSheet"
 import { ensureSpacelessURL, resolveSearch } from "./lib/urlParameter"
