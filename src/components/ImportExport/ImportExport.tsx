@@ -11,6 +11,7 @@ export function ImportExport({ game }: { game: GomokuGame }) {
       <div>
         <textarea
           cols={7}
+          aria-label="Moves of the game, to edit and import"
           value={state.importExportGame}
           onChange={(event) => actions.setImportText(event.target.value)}
         />

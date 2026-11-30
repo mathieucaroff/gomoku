@@ -32,55 +32,68 @@ export function Settings({ game }: { game: GomokuGame }) {
   return (
     <>
       <div>
-        Game mode:{" "}
-        <select
-          onChange={(event) => actions.setVersus(event.target.value as Versus)}
-          value={state.versus}
-        >
-          {Object.entries(versusOptionArray).map(([value, text]) => (
-            <option {...{ value, key: value }}>{text}</option>
-          ))}
-        </select>
+        <label>
+          Game mode:{" "}
+          <select
+            onChange={(event) =>
+              actions.setVersus(event.target.value as Versus)
+            }
+            value={state.versus}
+          >
+            {Object.entries(versusOptionArray).map(([value, text]) => (
+              <option {...{ value, key: value }}>{text}</option>
+            ))}
+          </select>
+        </label>
       </div>
       <div>
-        Engine:{" "}
-        <select
-          onChange={(event) => actions.setEngine(event.target.value as Engine)}
-          value={state.engine}
-        >
-          {Object.entries(engineOptionArray).map(([value, text]) => (
-            <option {...{ value, key: value }}>{text}</option>
-          ))}
-        </select>
+        <label>
+          Engine:{" "}
+          <select
+            onChange={(event) =>
+              actions.setEngine(event.target.value as Engine)
+            }
+            value={state.engine}
+          >
+            {Object.entries(engineOptionArray).map(([value, text]) => (
+              <option {...{ value, key: value }}>{text}</option>
+            ))}
+          </select>
+        </label>
       </div>
       <div>
-        Second Engine:{" "}
-        <select
-          onChange={(event) =>
-            actions.setSecondEngine(event.target.value as "same" | Engine)
-          }
-          value={state.secondEngine}
-        >
-          <option value="same">
-            Same ({engineOptionArray[state.engine].replace(/ ?\([^()]*\)/, "")})
-          </option>
-          {Object.entries(engineOptionArray).map(([value, text]) => (
-            <option {...{ value, key: value }}>{text}</option>
-          ))}
-        </select>
-      </div>
-      <div>
-        Board size:{" "}
-        <select
-          onChange={(event) => actions.setSize(+event.target.value)}
-          value={state.size}
-        >
-          {sizeOptionArray.map((size) => (
-            <option key={size} value={size}>
-              {size}x{size}
+        <label>
+          Second Engine:{" "}
+          <select
+            onChange={(event) =>
+              actions.setSecondEngine(event.target.value as "same" | Engine)
+            }
+            value={state.secondEngine}
+          >
+            <option value="same">
+              Same (
+              {engineOptionArray[state.engine].replace(/ ?\([^()]*\)/, "")})
             </option>
-          ))}
-        </select>
+            {Object.entries(engineOptionArray).map(([value, text]) => (
+              <option {...{ value, key: value }}>{text}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div>
+        <label>
+          Board size:{" "}
+          <select
+            onChange={(event) => actions.setSize(+event.target.value)}
+            value={state.size}
+          >
+            {sizeOptionArray.map((size) => (
+              <option key={size} value={size}>
+                {size}x{size}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <div>
         <label>
@@ -93,29 +106,33 @@ export function Settings({ game }: { game: GomokuGame }) {
         </label>
       </div>
       <div>
-        Score bar:{" "}
-        <select
-          onChange={(event) =>
-            actions.setScoreBar(event.target.value as ScoreBar)
-          }
-          value={state.scoreBar}
-          title="Smart: hidden while you play, as it would give a hint; shown when replaying, once the game is over, and between two AIs"
-        >
-          <option value="always">Always</option>
-          <option value="smart">Smart (not while you play)</option>
-          <option value="hidden">Hidden</option>
-        </select>
+        <label>
+          Score bar:{" "}
+          <select
+            onChange={(event) =>
+              actions.setScoreBar(event.target.value as ScoreBar)
+            }
+            value={state.scoreBar}
+            title="Smart: hidden while you play, as it would give a hint; shown when replaying, once the game is over, and between two AIs"
+          >
+            <option value="always">Always</option>
+            <option value="smart">Smart (not while you play)</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </label>
       </div>
       <div>
-        Theme:{" "}
-        <select
-          onChange={(event) => actions.setTheme(event.target.value as Theme)}
-          value={state.theme}
-        >
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
+        <label>
+          Theme:{" "}
+          <select
+            onChange={(event) => actions.setTheme(event.target.value as Theme)}
+            value={state.theme}
+          >
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
       </div>
       <div>
         <UrlExportButton

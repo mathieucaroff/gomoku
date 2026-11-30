@@ -155,6 +155,42 @@ describe("screen readers", () => {
   })
 })
 
+describe("form controls", () => {
+  test("all have a name for screen readers", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman&game=J10")
+    let snapshot = await page.accessibility.snapshot({ interestingOnly: true })
+    let controls: { role: string; name?: string }[] = []
+    let walk = (node: any) => {
+      if (["combobox", "textbox", "checkbox"].includes(node.role)) {
+        controls.push({ role: node.role, name: node.name })
+      }
+      node.children?.forEach(walk)
+    }
+    walk(snapshot)
+    let names = controls.map(({ role, name }) => `${role}: ${name ?? ""}`)
+    expect(names).toEqual([
+      "combobox: Game mode:",
+      "combobox: Engine:",
+      "combobox: Second Engine:",
+      "combobox: Board size:",
+      "checkbox: Move numbers",
+      "combobox: Score bar:",
+      "combobox: Theme:",
+      "textbox: Moves of the game, to edit and import",
+    ])
+    let replayNames = await page.$$eval(".replay button", (list) =>
+      list.map((e) => e.getAttribute("aria-label")),
+    )
+    expect(replayNames).toEqual([
+      "First position",
+      "Previous move",
+      "Next move",
+      "Current position",
+    ])
+    await close()
+  })
+})
+
 describe("score bar setting", () => {
   let barVisibility = (page: import("puppeteer-core").Page) =>
     page.evaluate(() => {

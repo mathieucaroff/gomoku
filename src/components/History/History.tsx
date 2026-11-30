@@ -50,6 +50,7 @@ export function History({ game }: { game: GomokuGame }) {
       <div className="replay">
         <button
           title="First position"
+          aria-label="First position"
           disabled={shownLength === 0}
           onClick={() => actions.showPosition(0)}
         >
@@ -57,6 +58,7 @@ export function History({ game }: { game: GomokuGame }) {
         </button>
         <button
           title="Previous move ([)"
+          aria-label="Previous move"
           disabled={shownLength === 0}
           onClick={() => actions.showPosition(shownLength - 1)}
         >
@@ -64,6 +66,7 @@ export function History({ game }: { game: GomokuGame }) {
         </button>
         <button
           title="Next move (])"
+          aria-label="Next move"
           disabled={!isReplaying}
           onClick={() => actions.showPosition(shownLength + 1)}
         >
@@ -71,6 +74,7 @@ export function History({ game }: { game: GomokuGame }) {
         </button>
         <button
           title="Current position"
+          aria-label="Current position"
           disabled={!isReplaying}
           onClick={() => actions.showPosition(Infinity)}
         >
