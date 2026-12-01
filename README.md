@@ -6,7 +6,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 
 ## Features
 
-- Five AI engines, from easy to very hard, which run in a Web Worker so the page stays responsive
+- Six AI engines, from easy to Master, the strongest, which run in Web Workers so the page stays responsive
 - Human vs AI, AI vs human, human vs human and AI vs AI games
 - Boards from 13x13 to 19x19, or any size from 5x5 to 26x26 through the URL
 - A score bar with an evaluation of the position, a hint button and the winning line highlighted
@@ -28,23 +28,24 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 - [Two AIs play against one another](https://gomokuai.vercel.app/?versus=aiAi)
 - [You play first and the AI is too defensive](https://gomokuai.vercel.app/?engine=defensiveOne)
 - [Play on a 15x15 board](https://gomokuai.vercel.app/?size=15)
+- [Play against the strongest engine](https://gomokuai.vercel.app/?engine=master)
 
 ### URL parameters
 
-| Parameter             | Values                                                        | Default                         |
-| --------------------- | ------------------------------------------------------------- | ------------------------------- |
-| `versus`              | `humanAi`, `aiHuman`, `humanHuman`, `aiAi`                    | `humanAi`                       |
-| `engine`              | `defensiveOne`, `basicOne`, `pvsOne`, `basicTwo`, `pvsTwo`    | `basicOne`                      |
-| `secondEngine`        | `same`, or an engine, for the second AI of an AI vs AI game   | `same`                          |
-| `size`                | the board size, from 5 to 26                                  | `19`                            |
-| `dark`                | `1` for the dark theme, `0` for the light one                 | the system                      |
-| `moveNumbers`         | `1` to show the move numbers on the stones                    | `0`                             |
-| `scoreBar`            | `always`, `smart` (not while you play) or `hidden`            | the saved choice, else `always` |
-| `game`                | the moves, e.g. `J10_K11+J11`                                 | none                            |
-| `maximumThinkingTime` | the time the AI may think, in milliseconds                    | `2000`                          |
-| `playerColors`        | the stone colors, as hexadecimal, e.g. `000:fff`              | `000:fff`                       |
-| `highlightColors`     | the colors of the winning line of each player, e.g. `0f0:0f0` | `0f0:0f0`                       |
-| `verbose`             | `1` to log the search of the PVS engines in the console       | `0`                             |
+| Parameter             | Values                                                               | Default                         |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------- |
+| `versus`              | `humanAi`, `aiHuman`, `humanHuman`, `aiAi`                           | `humanAi`                       |
+| `engine`              | `defensiveOne`, `basicOne`, `pvsOne`, `basicTwo`, `pvsTwo`, `master` | `basicOne`                      |
+| `secondEngine`        | `same`, or an engine, for the second AI of an AI vs AI game          | `same`                          |
+| `size`                | the board size, from 5 to 26                                         | `19`                            |
+| `dark`                | `1` for the dark theme, `0` for the light one                        | the system                      |
+| `moveNumbers`         | `1` to show the move numbers on the stones                           | `0`                             |
+| `scoreBar`            | `always`, `smart` (not while you play) or `hidden`                   | the saved choice, else `always` |
+| `game`                | the moves, e.g. `J10_K11+J11`                                        | none                            |
+| `maximumThinkingTime` | the time the AI may think, in milliseconds, except Master            | `2000`                          |
+| `playerColors`        | the stone colors, as hexadecimal, e.g. `000:fff`                     | `000:fff`                       |
+| `highlightColors`     | the colors of the winning line of each player, e.g. `0f0:0f0`        | `0f0:0f0`                       |
+| `verbose`             | `1` to log the search of the PVS and Master engines                  | `0`                             |
 
 The URL parameters take precedence over the game and preferences saved in the browser. Invalid values are ignored, with a warning in the console.
 
@@ -69,6 +70,18 @@ The Basic AI Two wins more than 80% of the games against the Basic AI One when p
 ### PVS
 
 The PVS algorithm implemented in this game relies on a "Basic AI" as a heuristic, which tells it in what order the moves should be examined. When the depth limit is reached, the heuristic used to measure the value of a position is based on the outcome of the game: "lose", "draw" or "win", as well as the number of moves it took to reach that outcome. If the outcome is a draw, the position scores 0. If the outcome is a win, the position scores `2 ** (412 - (number of half-moves))`.
+
+### Master
+
+The strongest engine, in `src/core/master/`, thinks about 2 seconds a move, and never more than 3.
+
+- **Shapes:** for every empty square, the board keeps what playing there would make for each color along each of its four lines: five, open four, four, open three, three, open two or two. These come from a table of every neighbourhood of four squares on each side, precomputed when the engine loads, and are updated move after move around the last stone only. Combined over the four lines, they give the threat of each square, such as a four with an open three.
+- **Forced wins:** a threat-space search first looks for a victory by continuous fours (VCF), where every reply is forced, then by fours and open threes (VCT), trying every defense including the defender's own fours. When the opponent has a VCF, only the moves which stop it are searched.
+- **Search:** iterative deepening of a principal variation search, with a transposition table indexed by a Zobrist hash, killer moves, the history heuristic and late move reductions. Only the threatening squares are searched when the opponent has an open three, the blocking square when they have a four, and otherwise the best squares by their shapes for both colors. Forced blocks cost no depth.
+- **Evaluation:** the lines of five each color can still complete, weighted by their stones, plus bonuses for double threats.
+- **Parallel search:** the root moves are shared among several workers: one per core of the device but one, up to 8. Each iteration searches the best move first, then the others in parallel, each worker knowing the score to beat.
+
+Master wins nearly every game against PVS-two, the strongest of the other engines.
 
 ### Score bar
 
