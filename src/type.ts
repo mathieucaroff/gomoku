@@ -19,6 +19,7 @@ export const ENGINE_ARRAY = [
   "pvsOne",
   "pvsTwo",
   "defensiveOne",
+  "master",
 ] as const
 export type Engine = (typeof ENGINE_ARRAY)[number]
 

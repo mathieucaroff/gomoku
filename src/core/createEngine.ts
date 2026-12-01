@@ -1,5 +1,6 @@
 import { GomokuAiOne } from "./gomokuAiOne"
 import { GomokuAiTwo } from "./gomokuAiTwo"
+import { MasterEngine, Timing } from "./master"
 import { GomokuPvs } from "./pvs/gomokuPvsAi"
 import { Board, Engine, Position, Turn } from "../type"
 
@@ -10,8 +11,12 @@ export function createEngine(
   turn: Turn,
   moveHistory: Position[],
   verbose: boolean,
+  /** the thinking time of the master engine, which ignores `remaining` */
+  masterTiming?: Timing,
 ) {
   switch (engine) {
+    case "master":
+      return new MasterEngine(board, moveHistory, verbose, masterTiming)
     case "basicOne":
       return new GomokuAiOne(board, turn, moveHistory)
     case "basicTwo":

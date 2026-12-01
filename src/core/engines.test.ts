@@ -16,11 +16,19 @@ function bestMoves(engine: Engine, moves: string, size = 19) {
     turn,
     moveHistory,
     false,
+    // a short time, enough for these positions
+    { target: 400, hard: 800 },
   ).getMove(remaining, beginning)
   return { gameover, moves: moveArray.map(positionToString) }
 }
 
-const attackingEngines: Engine[] = ["basicOne", "basicTwo", "pvsOne", "pvsTwo"]
+const attackingEngines: Engine[] = [
+  "basicOne",
+  "basicTwo",
+  "pvsOne",
+  "pvsTwo",
+  "master",
+]
 const allEngines: Engine[] = [...attackingEngines, "defensiveOne"]
 
 describe("every engine", () => {

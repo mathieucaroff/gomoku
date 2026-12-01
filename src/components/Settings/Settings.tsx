@@ -18,6 +18,7 @@ const engineOptionArray: Record<Engine, string> = {
   pvsOne: "PVS-one (normal-hard)",
   basicTwo: "Two (very hard)",
   pvsTwo: "PVS-two (very very hard)",
+  master: "Master (strongest)",
 }
 
 /** The game mode, engines, board size and display settings */

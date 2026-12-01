@@ -150,9 +150,9 @@ export class MasterBoard {
   }
 
   /** The strongest threat the color can make in one move */
-  maxThreat(color: number) {
+  maxThreat(color: number): number {
     let base = (color - 1) * 9
-    for (let threat = Threat.FIVE; threat > 0; threat--) {
+    for (let threat: number = Threat.FIVE; threat > 0; threat--) {
       if (this.threatCount[base + threat] > 0) return threat
     }
     return Threat.NONE
