@@ -241,13 +241,28 @@ table.history td.history-shown {
     color: black;
 }
 
-table.history {
+/* Scrolling table, whose header stays at the top */
+.history-scroll {
     min-width: 220px;
+    max-height: 350px;
+    overflow-y: auto;
+    border: 2px solid black;
+}
+table.history {
+    display: table;
+    width: 100%;
+    /* with collapsed borders, the border of the sticky header would stay
+       behind when scrolling */
+    border-collapse: separate;
+    border-spacing: 0;
 }
 table.history th {
+    position: sticky;
+    top: 0;
     padding-left: 2px;
     padding-right: 2px;
     border-bottom: black 1px solid;
+    background-color: var(--background-color);
 }
 table.history td + td,
 table.history th + th {
@@ -276,17 +291,6 @@ table.history button.history-move {
 }
 table.history button.history-move:hover {
     text-decoration: underline;
-}
-
-/* Scrolling table */
-table.history {
-    max-height: 350px;
-    overflow-y: auto;
-    border: 2px solid black;
-}
-
-table.history-body {
-    border-top: 0;
 }
 
 /* general-info */

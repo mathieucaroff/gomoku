@@ -4,26 +4,21 @@ import { Position, Turn } from "../../type"
 import { pairs, positionToString } from "../../utils"
 import { Cross } from "../Cross/Cross"
 
-const historyColgroup = (
-  <colgroup>
-    <col span={1} style={{ width: "14%" }} />
-    <col span={1} style={{ width: "43%" }} />
-    <col span={1} style={{ width: "43%" }} />
-  </colgroup>
-)
-
 /** The replay buttons and the moves, which show their position when clicked */
 export function History({ game }: { game: GomokuGame }) {
   let { state, view, actions } = game
   let { shownLength, isReplaying } = view
 
   // Scroll down when a row is added
-  let historyBodyRef = useRef<HTMLTableElement>(null)
+  let historyScrollRef = useRef<HTMLDivElement>(null)
   let lastHistoryHalfLengthRef = useRef(state.moveHistory.length)
   useEffect(() => {
     let halfLength = Math.floor((state.moveHistory.length + 1) / 2)
     if (halfLength > lastHistoryHalfLengthRef.current) {
-      historyBodyRef.current?.scrollTo(0, historyBodyRef.current.scrollHeight)
+      historyScrollRef.current?.scrollTo(
+        0,
+        historyScrollRef.current.scrollHeight,
+      )
     }
     lastHistoryHalfLengthRef.current = halfLength
   }, [state.moveHistory.length])
@@ -86,27 +81,31 @@ export function History({ game }: { game: GomokuGame }) {
           </span>
         )}
       </div>
-      <table className="history history-header">
-        {historyColgroup}
-        <thead>
-          <tr>
-            <th>n°</th>
-            <th colSpan={2}>move</th>
-          </tr>
-        </thead>
-      </table>
-      <table className="history history-body" ref={historyBodyRef}>
-        {historyColgroup}
-        <tbody>
-          {pairs(state.moveHistory).map(([a, b], k) => (
-            <tr key={k}>
-              <td>{k + 1}</td>
-              {renderMove(a, 2 * k)}
-              {b ? renderMove(b, 2 * k + 1) : <td />}
+      {/* the header stays at the top when the moves scroll */}
+      <div className="history-scroll" ref={historyScrollRef}>
+        <table className="history">
+          <colgroup>
+            <col span={1} style={{ width: "14%" }} />
+            <col span={1} style={{ width: "43%" }} />
+            <col span={1} style={{ width: "43%" }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>n°</th>
+              <th colSpan={2}>move</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {pairs(state.moveHistory).map(([a, b], k) => (
+              <tr key={k}>
+                <td>{k + 1}</td>
+                {renderMove(a, 2 * k)}
+                {b ? renderMove(b, 2 * k + 1) : <td />}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
