@@ -18,7 +18,7 @@ export function getLimits(beginning: number, timing: Timing) {
     // the search for forced wins
     threats: beginning + timing.target * 0.25,
     // no deeper iteration after this
-    soft: beginning + timing.target * 0.45,
+    soft: beginning + timing.target * 0.6,
     hard: beginning + timing.hard,
   }
 }

@@ -20,7 +20,7 @@ for (let k = 0; k < 8 ** 4; k++) {
 
 // The weight of a window of five holding stones of a single color, by their
 // number, for the static evaluation
-export const EVAL_WEIGHT = [0, 1, 8, 40, 200, 0]
+const EVAL_WEIGHT = [0, 1, 8, 40, 200, 0]
 
 const SHAPE_SCORE_LOCAL = Int32Array.from(SHAPE_SCORE)
 const THREAT_BONUS_LOCAL = Int32Array.from(THREAT_BONUS)

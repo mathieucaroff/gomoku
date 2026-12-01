@@ -111,6 +111,56 @@ describe("playing against the AI", () => {
     expect(errors).toEqual([])
     await close()
   })
+
+  test("the master engine answers within 3 seconds, with its helpers", async () => {
+    let { page, errors, close } = await openPage(
+      app,
+      "?engine=master&verbose&size=15",
+    )
+    let logs: string[] = []
+    page.on("console", (message) => logs.push(message.text()))
+    // squares near the center, the first empty one is played
+    let tries = [
+      [7, 7],
+      [8, 8],
+      [6, 8],
+      [8, 6],
+      [6, 6],
+      [7, 9],
+      [9, 7],
+    ]
+    for (let move = 1; move <= 4; move++) {
+      let [x, y] = [-1, -1]
+      for (let [tx, ty] of tries) {
+        let empty = await page.$eval(square(tx, ty), (e) =>
+          e.classList.contains("cross--0"),
+        )
+        if (empty) {
+          ;[x, y] = [tx, ty]
+          break
+        }
+      }
+      let start = Date.now()
+      await page.click(square(x, y))
+      await page.waitForFunction(
+        (count) =>
+          document.querySelectorAll("table.board .cross--2").length === count,
+        { timeout: 10_000 },
+        move,
+      )
+      expect(Date.now() - start).toBeLessThan(3_000)
+    }
+    expect(errors).toEqual([])
+    expect(logs.some((log) => log.startsWith("[master]"))).toBe(true)
+    // searched by the helpers, unless the device has too few cores
+    let cores = await page.evaluate(() => navigator.hardwareConcurrency)
+    if (cores >= 3) {
+      expect(logs.some((log) => log.includes("helpers unavailable"))).toBe(
+        false,
+      )
+    }
+    await close()
+  })
 })
 
 describe("the end of the game", () => {

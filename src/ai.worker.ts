@@ -4,6 +4,7 @@
 
 import { getBoard, getTurn } from "./board"
 import { createEngine } from "./core/createEngine"
+import { searchInParallel } from "./core/master/parallel"
 import { Engine, GetMoveOutput, Position } from "./type"
 
 export interface AiRequest {
@@ -12,12 +13,31 @@ export interface AiRequest {
   moveHistory: Position[]
   maximumThinkingTime: number
   verbose: boolean
+  /**
+   * When the move was asked for, in Date.now() time, so the thinking time
+   * of the master engine includes starting the worker
+   */
+  requestedAt: number
 }
 
 export type AiResponse = GetMoveOutput
 
-self.onmessage = (event: MessageEvent<AiRequest>) => {
-  let { engine, size, moveHistory, maximumThinkingTime, verbose } = event.data
+self.onmessage = async (event: MessageEvent<AiRequest>) => {
+  let { engine, size, moveHistory, maximumThinkingTime, verbose, requestedAt } =
+    event.data
+
+  if (engine === "master") {
+    // its own thinking time, spread over several workers
+    let response: AiResponse = await searchInParallel(
+      size,
+      moveHistory,
+      requestedAt,
+      verbose,
+    )
+    self.postMessage(response)
+    return
+  }
+
   let board = getBoard(moveHistory, size)
   let turn = getTurn(moveHistory)
 

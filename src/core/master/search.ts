@@ -3,9 +3,9 @@ import { Threat } from "./patterns"
 import { Aborted, ThreatSearch } from "./threats"
 
 /** The score of a win at the root; a win in n moves scores WIN - n */
-export const WIN = 1_000_000
-const WIN_BOUND = WIN - 1_000
-const INFINITY = WIN + 1
+const WIN = 1_000_000
+export const WIN_BOUND = WIN - 1_000
+export const INFINITY = WIN + 1
 const MAX_PLY = 96
 
 // transposition table entry flags

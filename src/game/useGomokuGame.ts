@@ -252,6 +252,7 @@ function useAiPlayer(
         moveHistory: requestMoveHistory,
         maximumThinkingTime: +config.maximumThinkingTime,
         verbose: config.verbose,
+        requestedAt: Date.now(),
       },
       ({ gameover, moveArray }) => {
         if (gameover || moveArray.length === 0) {
@@ -297,6 +298,7 @@ function useHint(state: GameState, config: GomokuConfig, setState: SetState) {
         moveHistory: requestMoveHistory,
         maximumThinkingTime: +config.maximumThinkingTime,
         verbose: config.verbose,
+        requestedAt: Date.now(),
       },
       ({ moveArray }) => {
         setState((state) => {
