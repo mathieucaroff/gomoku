@@ -332,6 +332,12 @@ table.board th {
     max-width: min(45svh, 45svw);
     opacity: 0.8;
 }
+.game-status-modal .modal-play-again {
+    white-space: nowrap;
+    margin-top: 12px;
+    padding: 4px 16px;
+    font-size: 20px;
+}
 
 /* the page is as wide as its content: on screens a bit too narrow, it
    scrolls rather than squeezing the board (see the narrow screen layout) */
@@ -415,6 +421,14 @@ kbd {
     }
     .layout > .general-info > .field {
         margin-top: 8px;
+    }
+    /* the end of game message, otherwise a word per line */
+    .modal.game-status-modal {
+        box-sizing: border-box;
+        width: max-content;
+        max-width: calc(100vw - 32px);
+        padding: 15px 48px;
+        font-size: 28px;
     }
     /* narrow coordinate columns, so the squares get as much room as possible:
        n squares of side + 2px, and two headers of half a side */

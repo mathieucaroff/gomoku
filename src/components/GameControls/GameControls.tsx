@@ -98,6 +98,16 @@ export function GameControls({ game }: { game: GomokuGame }) {
                 You lost after {moveCount} moves
               </>
             )}
+            <div>
+              {/* focused, so Enter starts a new game */}
+              <button
+                className="modal-play-again"
+                autoFocus
+                onClick={actions.playAgain}
+              >
+                Play again
+              </button>
+            </div>
           </Modal>
         )}
       <p>

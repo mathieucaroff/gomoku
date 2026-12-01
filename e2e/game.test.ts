@@ -138,6 +138,16 @@ describe("the end of the game", () => {
     expect(await page.$(".game-status-modal")).toBeNull()
     await close()
   })
+
+  test("the modal starts a new game with Play again, focused for Enter", async () => {
+    let { page, close } = await openPage(app, won)
+    let focused = await page.evaluate(() => document.activeElement?.className)
+    expect(focused).toBe("modal-play-again")
+    await page.keyboard.press("Enter")
+    expect(await page.$(".game-status-modal")).toBeNull()
+    expect(await countStones(page)).toBe(0)
+    await close()
+  })
 })
 
 describe("move numbers", () => {
