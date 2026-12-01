@@ -106,6 +106,13 @@ async function main() {
   styleSheet.insertRule(":root {}")
   let root = createRoot(document.getElementById("root")!)
   root.render(createElement(Game, { config, styleSheet }))
+
+  // offline use, and installation as an app; sw.js only exists in the build
+  if (import.meta.env.PROD && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.warn("The game will not work offline:", error)
+    })
+  }
 }
 
 main()

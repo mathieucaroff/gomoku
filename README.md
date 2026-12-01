@@ -19,6 +19,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 - On phones, a first tap shows the stone and a second tap plays it
 - Screen reader support: labelled squares and announced moves
 - Games can be exported and imported as text, or shared with a link, copied with "Copy game link"
+- Installable as an app, and playable offline once visited
 
 ## Alternative configurations
 

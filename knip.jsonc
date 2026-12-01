@@ -3,6 +3,8 @@
   // the build output, which knip does not see as ignored by the /*/ pattern
   // of .gitignore
   "ignore": ["dist/**"],
+  // read by serviceWorkerPlugin.ts, which knip cannot see
+  "entry": ["src/serviceWorker.js"],
   // used in vite.config.ts, which knip loads without counting its imports
   "ignoreDependencies": ["@vitejs/plugin-react"],
 }

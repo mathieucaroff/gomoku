@@ -1,0 +1,27 @@
+{
+  "name": "Gomoku",
+  "short_name": "Gomoku",
+  "description": "Play Gomoku, five in a row, against an AI or a friend.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/gomoku-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/gomoku-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/gomoku-768x768.png",
+      "sizes": "768x768",
+      "type": "image/png"
+    }
+  ]
+}
