@@ -150,7 +150,7 @@ export function Settings({ game }: { game: GomokuGame }) {
             // undefined removes the parameter, to follow the system theme
             dark: state.theme === "system" ? undefined : state.theme === "dark",
           }}
-          text="Export config to URL"
+          text="Copy settings link"
         />
       </div>
     </>

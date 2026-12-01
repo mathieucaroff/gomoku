@@ -345,6 +345,11 @@ html {
     width: max-content;
 }
 
+/* shown for a moment after copying a link */
+.copy-confirmation {
+    font-size: 13px;
+}
+
 /* keyboard shortcuts */
 .shortcuts {
     max-width: 300px;

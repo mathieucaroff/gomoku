@@ -18,7 +18,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 - Keyboard shortcuts: <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo, <kbd>[</kbd> and <kbd>]</kbd> for the previous and next move, the arrow keys to move on the board
 - On phones, a first tap shows the stone and a second tap plays it
 - Screen reader support: labelled squares and announced moves
-- Games can be exported and imported as text, or shared as a URL
+- Games can be exported and imported as text, or shared with a link, copied with "Copy game link"
 
 ## Alternative configurations
 

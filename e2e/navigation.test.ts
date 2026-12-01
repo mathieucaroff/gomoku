@@ -95,16 +95,42 @@ describe("keyboard shortcuts", () => {
   })
 })
 
-describe("export to the URL", () => {
-  test("the game export includes the board size", async () => {
+describe("game link", () => {
+  test("is copied and put in the address bar, with the board size", async () => {
     let { page, close } = await openPage(
       app,
       "?size=13&versus=humanHuman&game=A1",
     )
-    await clickButton(page, "Export to URL")
+    await page
+      .browserContext()
+      .overridePermissions(new URL(app.url).origin, [
+        "clipboard-read",
+        "clipboard-write",
+        "clipboard-sanitized-write",
+      ])
+    await clickButton(page, "Copy game link")
+    await page.waitForFunction(() =>
+      document.body.textContent?.includes("Link copied"),
+    )
     // read in the page: page.url() follows history.pushState asynchronously
-    let url = new URL(await page.evaluate(() => location.href))
+    let href = await page.evaluate(() => location.href)
+    let url = new URL(href)
     expect(url.searchParams.get("size")).toBe("13")
+    expect(url.searchParams.get("game")).toBe("A1_")
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(href)
+    await close()
+  })
+
+  test("is still in the address bar when the clipboard is refused", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman&game=A1")
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("denied"))
+    })
+    await clickButton(page, "Copy game link")
+    await page.waitForFunction(() =>
+      document.body.textContent?.includes("Link in the address bar"),
+    )
+    let url = new URL(await page.evaluate(() => location.href))
     expect(url.searchParams.get("game")).toBe("A1_")
     await close()
   })

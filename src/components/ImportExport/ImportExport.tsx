@@ -29,7 +29,7 @@ export function ImportExport({ game }: { game: GomokuGame }) {
           // The size is needed to read the game back on the same board
           propertyNameArray={["game", "size"]}
           targetObject={{ game: state.moveHistory, size: state.size }}
-          text="Export to URL"
+          text="Copy game link"
           transform={{
             game: (moveHistory) =>
               exportGame(moveHistory).replace(/ /g, "_").replace(/\n/g, "+"),
