@@ -98,7 +98,9 @@ async function main() {
   document.body.appendChild(cornerDiv)
 
   let config = getConfig(location)
-  console.log(config)
+  if (config.verbose) {
+    console.log(config)
+  }
 
   let styleSheet = createStyleSheet(document)
   styleSheet.insertRule(":root {}")

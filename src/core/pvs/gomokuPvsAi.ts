@@ -87,15 +87,24 @@ export class GomokuPvs implements GomokuEngine {
     let bestMoveArray: Position[] = []
     if (aiCanWinImmediately || otherCouldWinImmediately) {
       bestMoveArray = preBestMoveArray
-      let bestScore = this.pvs(this.board, 100, -Infinity, Infinity, this.turn)
-      console.log(
-        "(took",
-        Date.now() - beginning,
-        "ms)",
-        `\n[${historyIndex} ${"_●○"[this.turn]}]`,
-        ...bestMoveArray.map(positionToString),
-        readableScore(bestScore),
-      )
+      if (this.verbose) {
+        // the score is only computed to be logged
+        let bestScore = this.pvs(
+          this.board,
+          100,
+          -Infinity,
+          Infinity,
+          this.turn,
+        )
+        console.log(
+          "(took",
+          Date.now() - beginning,
+          "ms)",
+          `\n[${historyIndex} ${"_●○"[this.turn]}]`,
+          ...bestMoveArray.map(positionToString),
+          readableScore(bestScore),
+        )
+      }
     } else {
       let bestScore = -Infinity
       let bestPotential = 0
@@ -163,30 +172,32 @@ export class GomokuPvs implements GomokuEngine {
       }
       manager.reset()
 
-      let timeInfo: any[] = ["(took", Date.now() - beginning, "ms"]
+      if (this.verbose) {
+        let timeInfo: any[] = ["(took", Date.now() - beginning, "ms"]
 
-      if (stopped) {
-        timeInfo[timeInfo.length - 1] += ","
-        timeInfo.push(moveCount, "moves examined)")
-      } else {
-        timeInfo[timeInfo.length - 1] += ")"
+        if (stopped) {
+          timeInfo[timeInfo.length - 1] += ","
+          timeInfo.push(moveCount, "moves examined)")
+        } else {
+          timeInfo[timeInfo.length - 1] += ")"
+        }
+
+        let basicMoveArray = manager.moveArray?.map(positionToString)
+        basicMoveArray[0] = `\n${basicMoveArray[0]}`
+
+        if (bestMoveArray.length > 1) {
+          let bestMoveString = bestMoveArray.map(positionToString).join(" ")
+          variation[variation.length - 1] += `\n((${bestMoveString}))`
+        }
+
+        console.log(
+          ...timeInfo,
+          ...basicMoveArray,
+          `\n[${historyIndex} ${"_●○"[this.turn]}]`,
+          ...variation,
+          readableScore(bestScore),
+        )
       }
-
-      let basicMoveArray = manager.moveArray?.map(positionToString)
-      basicMoveArray[0] = `\n${basicMoveArray[0]}`
-
-      if (bestMoveArray.length > 1) {
-        let bestMoveString = bestMoveArray.map(positionToString).join(" ")
-        variation[variation.length - 1] += `\n((${bestMoveString}))`
-      }
-
-      console.log(
-        ...timeInfo,
-        ...basicMoveArray,
-        `\n[${historyIndex} ${"_●○"[this.turn]}]`,
-        ...variation,
-        readableScore(bestScore),
-      )
     }
 
     return {
