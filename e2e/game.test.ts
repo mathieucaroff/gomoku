@@ -115,6 +115,36 @@ describe("playing against the AI", () => {
     await close()
   })
 
+  test("Plausible remembers its results until the page is reloaded", async () => {
+    let { page, errors, close } = await openPage(app, fours + "&verbose")
+    let computations = 0
+    page.on("console", (message) => {
+      if (message.text().includes("plausible moves of")) computations++
+    })
+    let showPlausible = async () => {
+      await clickButton(page, "Plausible")
+      await page.waitForSelector(".assist-text", { timeout: 60_000 })
+    }
+    await showPlausible()
+    expect(computations).toBe(1)
+    // another position, then back: nothing shown before asking again
+    await page.click(square(0, 4))
+    await page.keyboard.down("Control")
+    await page.keyboard.press("KeyZ")
+    await page.keyboard.up("Control")
+    expect(await marked(page, "plausible")).toEqual([])
+    await showPlausible()
+    expect(await marked(page, "plausible")).toEqual(["A5", "D8", "I8"])
+    expect(computations).toBe(1)
+    // forgotten with the page
+    await page.reload({ waitUntil: "networkidle0" })
+    expect(await marked(page, "plausible")).toEqual([])
+    await showPlausible()
+    expect(computations).toBe(2)
+    expect(errors).toEqual([])
+    await close()
+  })
+
   test("Plausible shows its progress, and can be cancelled", async () => {
     // a quiet position: every move takes Master's whole thinking time
     let { page, errors, close } = await openPage(

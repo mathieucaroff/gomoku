@@ -6,6 +6,7 @@ import { useSystemDark } from "../lib/useSystemDark"
 import { savePreferences, saveGame } from "../persistence"
 import { Engine, GomokuConfig, Position, ScoreBar, Versus } from "../type"
 import { pickRandom } from "../utils"
+import { recallPlausible, rememberPlausible } from "./plausibleMemo"
 import { AssistKind, createInitialState, GameState, Theme } from "./state"
 import { getGameView, isHumanTurn } from "./view"
 
@@ -131,7 +132,15 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
     requestAssist: (kind: AssistKind) =>
       setState((state) => ({
         ...state,
-        assist: { kind, for: state.moveHistory, squares: null },
+        assist: {
+          kind,
+          for: state.moveHistory,
+          // the plausible moves computed earlier for this position, at once
+          squares:
+            kind === "plausible"
+              ? recallPlausible(state.size, state.moveHistory)
+              : null,
+        },
         assistProgress: null,
       })),
     /** Stop computing the help asked for */
@@ -298,6 +307,7 @@ function useAssist(state: GameState, config: GomokuConfig, setState: SetState) {
       return
     }
     let { kind } = asked
+    let { size } = state
     return requestAiMove(
       {
         engine: state.engine,
@@ -309,6 +319,10 @@ function useAssist(state: GameState, config: GomokuConfig, setState: SetState) {
         task: kind === "hint" ? "move" : kind,
       },
       ({ moveArray }) => {
+        if (kind === "plausible") {
+          // valid for the position, even if the game moved on meanwhile
+          rememberPlausible(size, asked.for, moveArray)
+        }
         setState((state) => {
           if (state.assist !== asked) {
             return state // out of date
