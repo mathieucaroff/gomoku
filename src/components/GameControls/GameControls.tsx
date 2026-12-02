@@ -106,7 +106,7 @@ export function GameControls({ game }: { game: GomokuGame }) {
           />{" "}
           <span>
             {view.assistProgress
-              ? `${view.assistProgress.done}/${view.assistProgress.total}`
+              ? `${view.assistProgress.phase === "verifying" ? "Verifying " : ""}${view.assistProgress.done}/${view.assistProgress.total}`
               : "Starting..."}
           </span>{" "}
           <button onClick={actions.cancelAssist}>Cancel</button>

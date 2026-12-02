@@ -6,6 +6,7 @@ import { getBoard, getTurn } from "./board"
 import { createEngine } from "./core/createEngine"
 import {
   halfHint,
+  PlausiblePhase,
   plausibleMoves,
   searchInParallel,
 } from "./core/master/parallel"
@@ -33,7 +34,7 @@ export type AiResponse = GetMoveOutput
 
 /** Sent while checking the plausible moves, before the response */
 export interface AiProgress {
-  progress: { done: number; total: number }
+  progress: { phase: PlausiblePhase; done: number; total: number }
 }
 
 self.onmessage = async (event: MessageEvent<AiRequest>) => {
@@ -63,8 +64,8 @@ self.onmessage = async (event: MessageEvent<AiRequest>) => {
       moveHistory,
       requestedAt,
       verbose,
-      (done, total) => {
-        let progress: AiProgress = { progress: { done, total } }
+      (phase, done, total) => {
+        let progress: AiProgress = { progress: { phase, done, total } }
         self.postMessage(progress)
       },
     )

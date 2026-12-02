@@ -454,31 +454,58 @@ export class Searcher {
 
   /**
    * Whether the opponent finds a win once the color to move has played the
-   * move, deciding its reply as Master does
+   * move, deciding its reply as Master does, with that reply and its score
    *
    * @param durations the time limits of Master, in milliseconds from now:
    *                  see getLimits()
+   * @param prefix moves played first, alternating from the color to move
    */
-  refutes(move: number, durations: Durations) {
+  refutes(move: number, durations: Durations, prefix: number[] = []) {
+    let board = this.board
+    for (let square of prefix) board.play(square, board.turn())
+    try {
+      return this.refutesHere(move, durations)
+    } finally {
+      for (let k = 0; k < prefix.length; k++) board.undo()
+    }
+  }
+
+  private refutesHere(move: number, durations: Durations): Refutation {
     let board = this.board
     let color = board.turn()
     // a move which wins cannot be refuted
-    if (board.threatAt(move, color) === Threat.FIVE) return false
+    if (board.threatAt(move, color) === Threat.FIVE) {
+      return { refuted: false, score: -INFINITY, reply: -1 }
+    }
     let start = Date.now()
     board.play(move, color)
     try {
       let root = this.analyzeRoot(start + durations.threats)
-      if (root.decided && WINNING_REASONS.has(root.reason)) return true
-      if (root.moves.length === 0) return false
-      let { score } = this.searchRoot(root.moves, {
+      if (root.decided && WINNING_REASONS.has(root.reason)) {
+        return { refuted: true, score: INFINITY, reply: root.moves[0] }
+      }
+      if (root.moves.length === 0) {
+        return { refuted: false, score: 0, reply: -1 }
+      }
+      let { moves, score } = this.searchRoot(root.moves, {
         soft: start + durations.soft,
         hard: start + durations.hard,
       })
-      return score > WIN_BOUND
+      return { refuted: score > WIN_BOUND, score, reply: moves[0] }
     } finally {
       board.undo()
     }
   }
+}
+
+/** What the opponent of a move found, see refutes() */
+export interface Refutation {
+  /** whether the opponent found a win */
+  refuted: boolean
+  /** the score of the reply of the opponent, for the opponent */
+  score: number
+  /** the reply of the opponent, or -1 if there is none */
+  reply: number
 }
 
 /** A root move and its score */

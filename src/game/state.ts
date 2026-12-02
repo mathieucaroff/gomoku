@@ -34,7 +34,12 @@ export interface GameState {
   /** The help asked for with the Hint, Half hint or Plausible button */
   assist: Assist | null
   /** How far the computation of the help is, when it reports it */
-  assistProgress: { done: number; total: number } | null
+  assistProgress: {
+    /** checking every move, then verifying the weakest plausible ones */
+    phase: "checking" | "verifying"
+    done: number
+    total: number
+  } | null
   /** The move history for which the game-over modal was closed */
   modalClosedFor: Position[] | null
   /**

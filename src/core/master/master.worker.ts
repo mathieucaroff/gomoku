@@ -1,7 +1,7 @@
 // A helper of the parallel search: it searches the root moves it is given,
 // keeping its transposition table from one move and depth to the next.
 
-import { Durations, Searcher } from "./search"
+import { Durations, Refutation, Searcher } from "./search"
 import { Aborted } from "./threats"
 
 export type HelperRequest =
@@ -26,11 +26,13 @@ export type HelperRequest =
       id: number
       move: number
       durations: Durations
+      /** moves played first, see refutes() */
+      prefix: number[]
     }
 
 export type HelperResponse =
   | { id: number; score: number; nodes: number }
-  | { id: number; refuted: boolean }
+  | { id: number; refutation: Refutation }
   | { id: number; aborted: true }
 
 let searcher: Searcher
@@ -45,8 +47,8 @@ self.onmessage = (event: MessageEvent<HelperRequest>) => {
   }
   let response: HelperResponse
   if (request.type === "refutes") {
-    let { id, move, durations } = request
-    response = { id, refuted: searcher.refutes(move, durations) }
+    let { id, move, durations, prefix } = request
+    response = { id, refutation: searcher.refutes(move, durations, prefix) }
     self.postMessage(response)
     return
   }

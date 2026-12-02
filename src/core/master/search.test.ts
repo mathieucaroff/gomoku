@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { position } from "../../testing"
 import { positionToString } from "../../utils"
 import { MasterEngine } from "."
-import { searchInParallel } from "./parallel"
+import { plausibleMoves, searchInParallel } from "./parallel"
 
 const timing = { target: 500, hard: 900 }
 
@@ -59,4 +59,26 @@ describe("the parallel search", () => {
     let played = moveHistory.map(positionToString)
     expect(played).not.toContain(positionToString(moveArray[0]))
   })
+})
+
+describe("the plausible moves", () => {
+  test("verifies the weakest of them one move deeper", async () => {
+    let { moveHistory } = position("H8 H9 I8 G8 I9 I7 J10 K11 J9 J8", 15)
+    let phases = new Set<string>()
+    let short = { target: 300, hard: 450 }
+    let { moveArray } = await plausibleMoves(
+      15,
+      moveHistory,
+      Date.now(),
+      false,
+      (phase) => phases.add(phase),
+      short,
+    )
+    expect([...phases]).toEqual(["checking", "verifying"])
+    expect(moveArray.length).toBeGreaterThan(0)
+    let played = moveHistory.map(positionToString)
+    for (let move of moveArray) {
+      expect(played).not.toContain(positionToString(move))
+    }
+  }, 60_000)
 })

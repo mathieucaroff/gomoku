@@ -16,6 +16,7 @@ import type { HelperRequest, HelperResponse } from "./master.worker"
 import {
   Durations,
   INFINITY,
+  Refutation,
   insertTop,
   Scored,
   Searcher,
@@ -26,6 +27,14 @@ import {
 const MAX_HELPERS = 8
 /** At most this many helpers for the plausible moves, which scale better */
 const MAX_CHECKERS = 15
+
+/** The plausible moves are verified when there are at least this many */
+const MIN_PLAUSIBLE_TO_VERIFY = 7
+/** The share of the plausible moves verified: the weakest ones */
+const SUSPECT_SHARE = 0.15
+
+/** Checking every move, then verifying the weakest plausible ones */
+export type PlausiblePhase = "checking" | "verifying"
 
 /** A worker which searches root moves, see master.worker.ts */
 class Helper {
@@ -82,14 +91,15 @@ class Helper {
   }
 
   /** Whether the opponent finds a win after the move, or null if failed */
-  async refutes(move: number, durations: Durations) {
+  /** What the opponent found after the move, or null if failed */
+  async refutes(move: number, durations: Durations, prefix: number[]) {
     let id = this.nextId++
     let response = await this.send(
-      { type: "refutes", id, move, durations },
+      { type: "refutes", id, move, durations, prefix },
       // with time for the helper to load
       Date.now() + durations.hard + 2_000,
     )
-    return response && "refuted" in response ? response.refuted : null
+    return response && "refutation" in response ? response.refutation : null
   }
 
   terminate() {
@@ -237,14 +247,26 @@ export async function halfHint(
  * than 4 squares from every stone change no line, so one of them is checked
  * for all.
  *
- * @param onProgress called with the number of moves checked, and to check
+ * Then, when at least 7 moves are plausible, the weakest 15% of them, those
+ * after which the reply of Master scores best, are verified one move
+ * deeper: once the move and that reply are played, the answers of the
+ * player are checked in turn. The first answer which is not refuted keeps
+ * the move plausible; if all of them are refuted, it is not. The answers
+ * tried are the moves which were plausible, and the squares near the move
+ * and the reply.
+ *
+ * @param onProgress called with the phase, the checks done, and their total
  */
 export async function plausibleMoves(
   size: number,
   moveHistory: Position[],
   beginning: number,
   verbose: boolean,
-  onProgress: (done: number, total: number) => void = () => {},
+  onProgress: (
+    phase: PlausiblePhase,
+    done: number,
+    total: number,
+  ) => void = () => {},
   timing: Timing = MASTER_TIMING,
 ): Promise<GetMoveOutput> {
   let { gameover, moves, log } = prepare(size, moveHistory, verbose)
@@ -268,44 +290,177 @@ export async function plausibleMoves(
   // the limits of a move of Master, from the start of each check
   let durations: Durations = getLimits(0, timing)
   let helpers = startHelpers(MAX_CHECKERS, size, moves, Infinity)
-  let refuted = new Map<number, boolean>()
-  let progress = () => onProgress(refuted.size, checks.length)
-  progress()
-  let queue = [...checks]
-  let unchecked: number[] = []
+  let results = new Map<number, Refutation>()
+  let verified = 0
+  let dropped = 0
   try {
-    await Promise.all(
-      helpers.map(async (helper) => {
-        while (queue.length > 0) {
-          let move = queue.shift()!
-          let result = await helper.refutes(move, durations)
-          if (result === null) {
-            unchecked.push(move)
-            return
-          }
-          refuted.set(move, result)
-          progress()
-        }
-      }),
+    await runChecks(
+      helpers,
+      searcher,
+      durations,
+      checks.map((move) => ({
+        move,
+        prefix: [],
+        done: (result) => results.set(move, result),
+      })),
+      (done, total) => onProgress("checking", done, total),
     )
+
+    let plausible = checks.filter((move) => !results.get(move)!.refuted)
+    if (plausible.length >= MIN_PLAUSIBLE_TO_VERIFY) {
+      let suspects = plausible
+        .filter((move) => results.get(move)!.reply >= 0)
+        .sort((a, b) => results.get(b)!.score - results.get(a)!.score)
+        .slice(0, Math.ceil(plausible.length * SUSPECT_SHARE))
+      let survivors = new Set<number>()
+      let lists = suspects.map((suspect) => {
+        let reply = results.get(suspect)!.reply
+        return answersTo(board, suspect, reply, plausible).map(
+          (answer): Check => ({
+            move: answer,
+            prefix: [suspect, reply],
+            skip: () => survivors.has(suspect),
+            done: (result) => {
+              if (!result.refuted) survivors.add(suspect)
+            },
+          }),
+        )
+      })
+      // in turns, so the moves which are fine are cleared first
+      let interleaved: Check[] = []
+      let longest = Math.max(0, ...lists.map((list) => list.length))
+      for (let k = 0; k < longest; k++) {
+        for (let list of lists) if (list[k]) interleaved.push(list[k])
+      }
+      await runChecks(
+        helpers,
+        searcher,
+        durations,
+        interleaved,
+        (done, total) => onProgress("verifying", done, total),
+      )
+      suspects.forEach((suspect, k) => {
+        if (lists[k].length > 0 && !survivors.has(suspect)) {
+          results.get(suspect)!.refuted = true
+          dropped++
+        }
+      })
+      verified = suspects.length
+    }
   } finally {
     for (let helper of helpers) helper.terminate()
   }
-  // what the helpers could not check, or all of it without helpers
-  for (let move of [...unchecked, ...queue]) {
-    refuted.set(move, searcher.refutes(move, durations))
-    progress()
-  }
 
-  let plausible = near.filter((move) => !refuted.get(move))
-  if (far.length > 0 && !refuted.get(far[0])) plausible.push(...far)
+  let plausible = near.filter((move) => !results.get(move)!.refuted)
+  if (far.length > 0 && !results.get(far[0])!.refuted) plausible.push(...far)
   plausible.sort((a, b) => a - b)
   log(
     `${plausible.length} plausible moves of ${near.length + far.length}, ` +
-      `${checks.length} checks, ` +
+      `${checks.length} checks, ${dropped} of ${verified} verified dropped, ` +
       `${Date.now() - beginning} ms`,
   )
   return { gameover: false, moveArray: plausible.map(positionOf(searcher)) }
+}
+
+/** A move to check, after the moves of the prefix */
+interface Check {
+  move: number
+  prefix: number[]
+  /** whether the check is not needed any more */
+  skip?: () => boolean
+  done: (result: Refutation) => void
+}
+
+/** Run the checks on the helpers, in order, or here without helpers */
+async function runChecks(
+  helpers: Helper[],
+  searcher: Searcher,
+  durations: Durations,
+  checks: Check[],
+  onProgress: (done: number, total: number) => void,
+) {
+  let queue = [...checks]
+  let unchecked: Check[] = []
+  let done = 0
+  let running = 0
+  let next = () => {
+    queue = queue.filter((check) => !check.skip?.())
+    return queue.shift()
+  }
+  let progress = () => {
+    queue = queue.filter((check) => !check.skip?.())
+    onProgress(done, done + running + queue.length)
+  }
+  progress()
+  await Promise.all(
+    helpers.map(async (helper) => {
+      for (let check = next(); check; check = next()) {
+        running++
+        let result = await helper.refutes(check.move, durations, check.prefix)
+        running--
+        if (result === null) {
+          unchecked.push(check)
+          return
+        }
+        done++
+        check.done(result)
+        progress()
+      }
+    }),
+  )
+  // what the helpers could not check, or all of it without helpers
+  for (let check of [...unchecked, ...queue]) {
+    if (check.skip?.()) continue
+    check.done(searcher.refutes(check.move, durations, check.prefix))
+    done++
+    progress()
+  }
+}
+
+/**
+ * The answers to try after the move and the reply: the moves which were
+ * plausible, the squares at most 2 squares from the move or the reply, and
+ * those on the lines of the reply, most promising first
+ */
+function answersTo(
+  board: Searcher["board"],
+  move: number,
+  reply: number,
+  plausible: number[],
+) {
+  let answers = new Set(plausible)
+  let size = board.size
+  let add = (x: number, y: number) => {
+    if (0 <= x && x < size && 0 <= y && y < size) {
+      answers.add(board.index(x, y))
+    }
+  }
+  for (let square of [move, reply]) {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        add(board.x(square) + dx, board.y(square) + dy)
+      }
+    }
+  }
+  for (let [dx, dy] of [
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [1, -1],
+  ]) {
+    for (let k = -4; k <= 4; k++) {
+      add(board.x(reply) + k * dx, board.y(reply) + k * dy)
+    }
+  }
+  let color = board.turn()
+  let interest = (square: number) =>
+    board.squareScore(square, color) + board.squareScore(square, 3 - color)
+  return [...answers]
+    .filter(
+      (square) =>
+        square !== move && square !== reply && board.cells[square] === 0,
+    )
+    .sort((a, b) => interest(b) - interest(a))
 }
 
 function positionOf(searcher: Searcher) {
