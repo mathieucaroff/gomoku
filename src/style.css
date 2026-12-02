@@ -11,7 +11,6 @@
     --highlight-color: #0f0;
     /* the hint must not look like the last move, highlighted in green */
     --hint-color: #ffb300;
-    --plausible-color: #00a6a6;
 
     --foreground-color: #000000;
     --background-color: #ffffff;
@@ -143,7 +142,7 @@ table.board .cross.cross--highlight {
     border: 1px solid #888;
 }
 
-/* the move suggested by the Hint button */
+/* the moves suggested by the Hint, Half hint and Plausible buttons */
 table.board.board--turn-1 .cross--hint {
     background-color: var(--first-color);
 }
@@ -173,17 +172,6 @@ table.board .cross--hint {
         animation: none;
         opacity: 0.5;
     }
-}
-
-/* a move after which Master finds no win: a dot, unlike the ring of the
-   hints, as there can be many of them */
-table.board .cross--plausible {
-    background-image: radial-gradient(
-        circle,
-        var(--plausible-color) 0 22%,
-        transparent 25%
-    );
-    color: transparent;
 }
 
 /* the Hint, Half hint and Plausible buttons, and what they found */

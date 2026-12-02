@@ -100,7 +100,12 @@ export function Board({ game }: { game: GomokuGame }) {
                     className={
                       (isLastMove ? "cross--highlight " : "") +
                       (view.winningGrid[y][x] ? "cross--winning " : "") +
-                      (assist ? `cross--${assist} ` : "") +
+                      // the plausible moves look like the hints
+                      (assist === "plausible"
+                        ? "cross--hint cross--plausible "
+                        : assist
+                          ? "cross--hint "
+                          : "") +
                       (isPending ? "cross--pending" : "")
                     }
                     ariaLabel={getSquareLabel(state, view, { x, y })}
