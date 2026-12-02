@@ -103,6 +103,9 @@ export function getGameView(state: GameState) {
     /** the help shown, or being computed, for the current position */
     assist,
     assistIsPending: assist !== null && assist.squares === null,
+    /** how far the help being computed is, when it reports it */
+    assistProgress:
+      assist !== null && assist.squares === null ? state.assistProgress : null,
     assistGrid,
     /** the empty squares of the game, to count the plausible moves out of */
     emptyCount: state.size * state.size - state.moveHistory.length,

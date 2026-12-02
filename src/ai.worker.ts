@@ -31,6 +31,11 @@ export interface AiRequest {
 
 export type AiResponse = GetMoveOutput
 
+/** Sent while checking the plausible moves, before the response */
+export interface AiProgress {
+  progress: { done: number; total: number }
+}
+
 self.onmessage = async (event: MessageEvent<AiRequest>) => {
   let {
     engine,
@@ -42,10 +47,27 @@ self.onmessage = async (event: MessageEvent<AiRequest>) => {
     task = "move",
   } = event.data
 
-  if (task !== "move") {
-    let response: AiResponse = await (
-      task === "halfHint" ? halfHint : plausibleMoves
-    )(size, moveHistory, requestedAt, verbose)
+  if (task === "halfHint") {
+    let response: AiResponse = await halfHint(
+      size,
+      moveHistory,
+      requestedAt,
+      verbose,
+    )
+    self.postMessage(response)
+    return
+  }
+  if (task === "plausible") {
+    let response: AiResponse = await plausibleMoves(
+      size,
+      moveHistory,
+      requestedAt,
+      verbose,
+      (done, total) => {
+        let progress: AiProgress = { progress: { done, total } }
+        self.postMessage(progress)
+      },
+    )
     self.postMessage(response)
     return
   }

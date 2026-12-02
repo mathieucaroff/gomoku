@@ -29,7 +29,7 @@ const assistButtons: {
     text: "Plausible",
     pendingText: "Checking...",
     title:
-      "Show the moves after which Master, the strongest engine, finds no win in a short check",
+      "Show the moves after which Master, the strongest engine, finds no win when deciding its reply, with its usual thinking time for each move: this can take a while",
   },
 ]
 
@@ -96,6 +96,22 @@ export function GameControls({ game }: { game: GomokuGame }) {
           </button>
         ))}
       </div>
+      {view.assistIsPending && view.assist?.kind === "plausible" && (
+        <div className="assist-progress">
+          {/* without a value, until the first move is checked: undetermined */}
+          <progress
+            aria-label="Moves checked"
+            value={view.assistProgress?.done}
+            max={view.assistProgress?.total || 1}
+          />{" "}
+          <span>
+            {view.assistProgress
+              ? `${view.assistProgress.done}/${view.assistProgress.total}`
+              : "Starting..."}
+          </span>{" "}
+          <button onClick={actions.cancelAssist}>Cancel</button>
+        </div>
+      )}
       {view.assist?.squares && view.assist.kind !== "hint" && (
         <p className="assist-text">{getAssistText(view).trim()}</p>
       )}

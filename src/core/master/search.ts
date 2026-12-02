@@ -16,6 +16,16 @@ const UPPER = 3
 /** What having the move is worth */
 const TEMPO = 30
 
+/** Time limits, in milliseconds from the start of a search */
+export interface Durations {
+  /** the search for forced wins */
+  threats: number
+  /** no deeper iteration after this */
+  soft: number
+  /** the search stops */
+  hard: number
+}
+
 export interface Limits {
   /** stop the search, in Date.now() milliseconds */
   hard: number
@@ -443,23 +453,26 @@ export class Searcher {
   }
 
   /**
-   * Whether the opponent, searching for `budget` milliseconds, finds a
-   * win once the color to move has played the move
+   * Whether the opponent finds a win once the color to move has played the
+   * move, deciding its reply as Master does
+   *
+   * @param durations the time limits of Master, in milliseconds from now:
+   *                  see getLimits()
    */
-  refutes(move: number, budget: number) {
+  refutes(move: number, durations: Durations) {
     let board = this.board
     let color = board.turn()
     // a move which wins cannot be refuted
     if (board.threatAt(move, color) === Threat.FIVE) return false
-    let deadline = Date.now() + budget
+    let start = Date.now()
     board.play(move, color)
     try {
-      let root = this.analyzeRoot(Date.now() + budget / 2)
+      let root = this.analyzeRoot(start + durations.threats)
       if (root.decided && WINNING_REASONS.has(root.reason)) return true
       if (root.moves.length === 0) return false
       let { score } = this.searchRoot(root.moves, {
-        soft: deadline,
-        hard: deadline,
+        soft: start + durations.soft,
+        hard: start + durations.hard,
       })
       return score > WIN_BOUND
     } finally {

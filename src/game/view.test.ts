@@ -23,6 +23,7 @@ function makeState(moves: string, changes: Partial<GameState> = {}) {
     moveHistory: importGame(moves, changes.size ?? 19),
     viewLength: null,
     assist: null,
+    assistProgress: null,
     modalClosedFor: null,
     pending: null,
     importExportGame: "",

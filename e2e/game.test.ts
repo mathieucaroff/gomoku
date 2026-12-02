@@ -83,6 +83,9 @@ describe("playing against the AI", () => {
 
   // white has an open three, F8 G8 H8: black must play E8 or I8
   const openThree = "?size=15&versus=humanHuman&game=C3_F8+M12_G8+C12_H8"
+  // black has an open four, E8 to H8, and white a four, A1 to A4: black
+  // wins at D8 or I8, or blocks at A5 and wins next; any other move loses
+  const fours = "?size=15&versus=humanHuman&game=E8_A1+F8_A2+G8_A3+H8_A4"
   let marked = (page: import("puppeteer-core").Page, kind: string) =>
     page.$$eval(`table.board .cross--${kind}`, (list) =>
       list.map((e) => e.getAttribute("aria-label")!.split(",")[0]).sort(),
@@ -98,15 +101,44 @@ describe("playing against the AI", () => {
   })
 
   test("Plausible marks the moves after which Master finds no win", async () => {
-    let { page, errors, close } = await openPage(app, openThree)
+    let { page, errors, close } = await openPage(app, fours)
     await clickButton(page, "Plausible")
-    await page.waitForSelector(".assist-text", { timeout: 25_000 })
-    expect(await marked(page, "plausible")).toEqual(["E8", "I8"])
+    await page.waitForSelector(".assist-text", { timeout: 60_000 })
+    expect(await marked(page, "plausible")).toEqual(["A5", "D8", "I8"])
     let text = await page.$eval(".assist-text", (e) => e.textContent)
-    expect(text).toBe("Plausible moves: E8, I8.")
+    expect(text).toBe("Plausible moves: A5, D8, I8.")
+    expect(await page.$(".assist-progress")).toBeNull()
     // gone once a move is played
-    await page.click(square(4, 7))
+    await page.click(square(0, 4))
     expect(await marked(page, "plausible")).toEqual([])
+    expect(errors).toEqual([])
+    await close()
+  })
+
+  test("Plausible shows its progress, and can be cancelled", async () => {
+    // a quiet position: every move takes Master's whole thinking time
+    let { page, errors, close } = await openPage(
+      app,
+      "?size=15&versus=humanHuman&game=H8_I9+H10_J8+G9_G10",
+    )
+    await clickButton(page, "Plausible")
+    await page.waitForFunction(() =>
+      /^\d+\/\d+$/.test(
+        document.querySelector(".assist-progress span")?.textContent ?? "",
+      ),
+    )
+    let [done, total] = (await page.$eval(
+      ".assist-progress span",
+      (e) => e.textContent!,
+    ))!
+      .split("/")
+      .map(Number)
+    // the squares far from the stones are checked as one
+    expect(total).toBeLessThan(15 * 15 - 6)
+    expect(done).toBeLessThan(total)
+    await clickButton(page, "Cancel")
+    expect(await page.$(".assist-progress")).toBeNull()
+    expect(await page.$(".assist-text")).toBeNull()
     expect(errors).toEqual([])
     await close()
   })

@@ -10,7 +10,7 @@ Play gomoku against an AI [by clicking this link](https://gomokuai.vercel.app/).
 - Human vs AI, AI vs human, human vs human and AI vs AI games
 - Boards from 13x13 to 19x19, or any size from 5x5 to 26x26 through the URL
 - A score bar with an evaluation of the position, and the winning line highlighted
-- Help while you play: **Hint**, the move of the engine; **Half hint**, the two best moves as Master sees them; **Plausible**, the moves after which Master finds no win in a short check (fours and threes first, then a short search, for every move at once on all the cores)
+- Help while you play: **Hint**, the move of the engine; **Half hint**, the two best moves as Master sees them; **Plausible**, the moves after which Master finds no win when deciding its reply, with its usual thinking time for each move. The moves are checked in parallel on all the cores, with a progress bar; the squares more than 4 squares away from every stone are checked as one. It can take a while: about 17 seconds in a quiet position, on a computer with 16 cores or more, longer with fewer cores
 - The score bar can be hidden, or shown in a smart mode: not while you play, since it would give a hint, but when replaying, once the game is over, and when two AIs play one another
 - Replay of the game, by clicking a move of the history or with the ⏮ ◀ ▶ ⏭ buttons
 - Optional move numbers on the stones

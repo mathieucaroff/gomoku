@@ -1,4 +1,4 @@
-import type { AiRequest, AiResponse } from "./ai.worker"
+import type { AiProgress, AiRequest, AiResponse } from "./ai.worker"
 
 /**
  * Compute a move in a Web Worker, so that the page stays responsive.
@@ -9,11 +9,17 @@ import type { AiRequest, AiResponse } from "./ai.worker"
 export function requestAiMove(
   request: AiRequest,
   onResponse: (response: AiResponse) => void,
+  /** how far a long computation is, such as the plausible moves */
+  onProgress?: (progress: AiProgress["progress"]) => void,
 ) {
   let worker = new Worker(new URL("./ai.worker.ts", import.meta.url), {
     type: "module",
   })
-  worker.onmessage = (event: MessageEvent<AiResponse>) => {
+  worker.onmessage = (event: MessageEvent<AiResponse | AiProgress>) => {
+    if ("progress" in event.data) {
+      onProgress?.(event.data.progress)
+      return
+    }
     worker.terminate()
     onResponse(event.data)
   }

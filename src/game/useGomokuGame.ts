@@ -132,7 +132,11 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
       setState((state) => ({
         ...state,
         assist: { kind, for: state.moveHistory, squares: null },
+        assistProgress: null,
       })),
+    /** Stop computing the help asked for */
+    cancelAssist: () =>
+      setState((state) => ({ ...state, assist: null, assistProgress: null })),
     closeModal: () =>
       setState((state) => ({ ...state, modalClosedFor: state.moveHistory })),
     setImportText: (importExportGame: string) =>
@@ -317,9 +321,17 @@ function useAssist(state: GameState, config: GomokuConfig, setState: SetState) {
                   assist: { ...asked, squares: [pickRandom(moveArray)] },
                 }
           }
-          return { ...state, assist: { ...asked, squares: moveArray } }
+          return {
+            ...state,
+            assist: { ...asked, squares: moveArray },
+            assistProgress: null,
+          }
         })
       },
+      (assistProgress) =>
+        setState((state) =>
+          state.assist === asked ? { ...state, assistProgress } : state,
+        ),
     )
   }, [asked, isWaiting])
 }

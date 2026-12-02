@@ -13,17 +13,19 @@ import { findWinningLines, getBoard } from "../../board"
 import { GetMoveOutput, Position } from "../../type"
 import { getLimits, MASTER_TIMING, MasterEngine, Timing } from "."
 import type { HelperRequest, HelperResponse } from "./master.worker"
-import { INFINITY, insertTop, Scored, Searcher, WIN_BOUND } from "./search"
+import {
+  Durations,
+  INFINITY,
+  insertTop,
+  Scored,
+  Searcher,
+  WIN_BOUND,
+} from "./search"
 
 /** At most this many helpers, beyond which root splitting gains little */
 const MAX_HELPERS = 8
 /** At most this many helpers for the plausible moves, which scale better */
 const MAX_CHECKERS = 15
-/** What checking the plausible moves aims to take, in milliseconds */
-const PLAUSIBLE_TIME = 4_000
-/** The time to check one move, in milliseconds, at least and at most */
-const MIN_CHECK = 120
-const MAX_CHECK = 400
 
 /** A worker which searches root moves, see master.worker.ts */
 class Helper {
@@ -80,12 +82,12 @@ class Helper {
   }
 
   /** Whether the opponent finds a win after the move, or null if failed */
-  async refutes(move: number, budget: number) {
+  async refutes(move: number, durations: Durations) {
     let id = this.nextId++
     let response = await this.send(
-      { type: "refutes", id, move, budget },
+      { type: "refutes", id, move, durations },
       // with time for the helper to load
-      Date.now() + budget + 2_000,
+      Date.now() + durations.hard + 2_000,
     )
     return response && "refuted" in response ? response.refuted : null
   }
@@ -231,14 +233,19 @@ export async function halfHint(
 
 /**
  * The moves after which Master, playing the opponent, does not find a win
- * within a short check. The squares farther than 4 squares from every stone
- * change no line, so one of them is checked for all.
+ * when deciding its reply, with its usual time limits. The squares farther
+ * than 4 squares from every stone change no line, so one of them is checked
+ * for all.
+ *
+ * @param onProgress called with the number of moves checked, and to check
  */
 export async function plausibleMoves(
   size: number,
   moveHistory: Position[],
   beginning: number,
   verbose: boolean,
+  onProgress: (done: number, total: number) => void = () => {},
+  timing: Timing = MASTER_TIMING,
 ): Promise<GetMoveOutput> {
   let { gameover, moves, log } = prepare(size, moveHistory, verbose)
   if (gameover) return { gameover, moveArray: [] }
@@ -258,16 +265,12 @@ export async function plausibleMoves(
   let checks = far.length > 0 ? [...near, far[0]] : near
   if (moveHistory.length === 0) checks = []
 
+  // the limits of a move of Master, from the start of each check
+  let durations: Durations = getLimits(0, timing)
   let helpers = startHelpers(MAX_CHECKERS, size, moves, Infinity)
-  let budget = Math.min(
-    MAX_CHECK,
-    Math.max(
-      MIN_CHECK,
-      (PLAUSIBLE_TIME * Math.max(1, helpers.length)) /
-        Math.max(1, checks.length),
-    ),
-  )
   let refuted = new Map<number, boolean>()
+  let progress = () => onProgress(refuted.size, checks.length)
+  progress()
   let queue = [...checks]
   let unchecked: number[] = []
   try {
@@ -275,12 +278,13 @@ export async function plausibleMoves(
       helpers.map(async (helper) => {
         while (queue.length > 0) {
           let move = queue.shift()!
-          let result = await helper.refutes(move, budget)
+          let result = await helper.refutes(move, durations)
           if (result === null) {
             unchecked.push(move)
             return
           }
           refuted.set(move, result)
+          progress()
         }
       }),
     )
@@ -289,7 +293,8 @@ export async function plausibleMoves(
   }
   // what the helpers could not check, or all of it without helpers
   for (let move of [...unchecked, ...queue]) {
-    refuted.set(move, searcher.refutes(move, budget))
+    refuted.set(move, searcher.refutes(move, durations))
+    progress()
   }
 
   let plausible = near.filter((move) => !refuted.get(move))
@@ -297,7 +302,7 @@ export async function plausibleMoves(
   plausible.sort((a, b) => a - b)
   log(
     `${plausible.length} plausible moves of ${near.length + far.length}, ` +
-      `${checks.length} checks of ${Math.round(budget)} ms, ` +
+      `${checks.length} checks, ` +
       `${Date.now() - beginning} ms`,
   )
   return { gameover: false, moveArray: plausible.map(positionOf(searcher)) }

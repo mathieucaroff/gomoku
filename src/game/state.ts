@@ -33,6 +33,8 @@ export interface GameState {
   viewLength: number | null
   /** The help asked for with the Hint, Half hint or Plausible button */
   assist: Assist | null
+  /** How far the computation of the help is, when it reports it */
+  assistProgress: { done: number; total: number } | null
   /** The move history for which the game-over modal was closed */
   modalClosedFor: Position[] | null
   /**
@@ -103,6 +105,7 @@ export function createInitialState(
     moveHistory,
     viewLength: null,
     assist: null,
+    assistProgress: null,
     modalClosedFor: null,
     pending: null,
     importExportGame: importError ? config.game : exportGame(moveHistory),

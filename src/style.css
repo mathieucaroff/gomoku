@@ -198,6 +198,17 @@ table.board .cross--hint.cross--plausible {
     flex-wrap: wrap;
     gap: 4px;
 }
+.assist-progress {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.assist-progress progress {
+    width: 140px;
+}
 .assist-text {
     max-width: 300px;
     margin: 4px 0;
