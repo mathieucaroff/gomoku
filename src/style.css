@@ -173,6 +173,24 @@ table.board .cross--hint {
         opacity: 0.5;
     }
 }
+/* the plausible moves can be many: a slower, fainter pulse */
+table.board .cross--hint.cross--plausible {
+    animation: plausible-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes plausible-pulse {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 0.55;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    table.board .cross--hint.cross--plausible {
+        animation: none;
+        opacity: 0.45;
+    }
+}
 
 /* the Hint, Half hint and Plausible buttons, and what they found */
 .assist-buttons {
