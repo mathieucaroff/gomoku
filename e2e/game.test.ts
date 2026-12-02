@@ -81,6 +81,36 @@ describe("playing against the AI", () => {
     await close()
   })
 
+  // white has an open three, F8 G8 H8: black must play E8 or I8
+  const openThree = "?size=15&versus=humanHuman&game=C3_F8+M12_G8+C12_H8"
+  let marked = (page: import("puppeteer-core").Page, kind: string) =>
+    page.$$eval(`table.board .cross--${kind}`, (list) =>
+      list.map((e) => e.getAttribute("aria-label")!.split(",")[0]).sort(),
+    )
+
+  test("the half hint marks the two best moves of Master", async () => {
+    let { page, errors, close } = await openPage(app, openThree)
+    await clickButton(page, "Half hint")
+    await page.waitForSelector(".assist-text", { timeout: 15_000 })
+    expect(await marked(page, "hint")).toEqual(["E8", "I8"])
+    expect(errors).toEqual([])
+    await close()
+  })
+
+  test("Plausible marks the moves after which Master finds no win", async () => {
+    let { page, errors, close } = await openPage(app, openThree)
+    await clickButton(page, "Plausible")
+    await page.waitForSelector(".assist-text", { timeout: 25_000 })
+    expect(await marked(page, "plausible")).toEqual(["E8", "I8"])
+    let text = await page.$eval(".assist-text", (e) => e.textContent)
+    expect(text).toBe("Plausible moves: E8, I8.")
+    // gone once a move is played
+    await page.click(square(4, 7))
+    expect(await marked(page, "plausible")).toEqual([])
+    expect(errors).toEqual([])
+    await close()
+  })
+
   test("the game is saved and resumed", async () => {
     let { page, close } = await openPage(app, "?versus=humanHuman")
     await page.click(square(9, 9))

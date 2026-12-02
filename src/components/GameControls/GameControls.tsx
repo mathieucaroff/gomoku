@@ -1,8 +1,37 @@
 import React from "react"
+import { AssistKind } from "../../game/state"
 import { GomokuGame } from "../../game/useGomokuGame"
+import { getAssistText } from "../../game/view"
 import { Turn } from "../../type"
 import { Cross } from "../Cross/Cross"
 import { Modal } from "../Modal/Modal"
+
+const assistButtons: {
+  kind: AssistKind
+  text: string
+  pendingText: string
+  title: string
+}[] = [
+  {
+    kind: "hint",
+    text: "Hint",
+    pendingText: "Thinking...",
+    title: "Show the move the engine would play",
+  },
+  {
+    kind: "halfHint",
+    text: "Half hint",
+    pendingText: "Thinking...",
+    title: "Show the two best moves as Master sees them, for you to choose",
+  },
+  {
+    kind: "plausible",
+    text: "Plausible",
+    pendingText: "Checking...",
+    title:
+      "Show the moves after which Master, the strongest engine, finds no win in a short check",
+  },
+]
 
 /**
  * The undo, hint and stop buttons, the game status with its end of game
@@ -46,21 +75,30 @@ export function GameControls({ game }: { game: GomokuGame }) {
           Undo last move
         </button>
       </div>
-      <div>
-        <button
-          disabled={
-            !view.isHumanTurn ||
-            gameover ||
-            draw ||
-            view.isReplaying ||
-            view.hintIsCurrent
-          }
-          title="Show the move the engine would play"
-          onClick={actions.requestHint}
-        >
-          {view.hintIsPending ? "Thinking..." : "Hint"}
-        </button>
+      <div className="assist-buttons">
+        {assistButtons.map(({ kind, text, pendingText, title }) => (
+          <button
+            key={kind}
+            disabled={
+              !view.isHumanTurn ||
+              gameover ||
+              draw ||
+              view.isReplaying ||
+              view.assistIsPending ||
+              view.assist?.kind === kind
+            }
+            title={title}
+            onClick={() => actions.requestAssist(kind)}
+          >
+            {view.assistIsPending && view.assist?.kind === kind
+              ? pendingText
+              : text}
+          </button>
+        ))}
       </div>
+      {view.assist?.squares && view.assist.kind !== "hint" && (
+        <p className="assist-text">{getAssistText(view).trim()}</p>
+      )}
       <div>
         <button
           disabled={state.versus !== "aiAi"}

@@ -5,6 +5,21 @@ import { Engine, GomokuConfig, Position, ScoreBar, Versus } from "../type"
 
 export type Theme = "system" | "light" | "dark"
 
+/**
+ * The help of the Hint button, the move of the chosen engine; of the Half
+ * hint button, the two best moves of Master; of the Plausible button, the
+ * moves after which Master finds no win
+ */
+export type AssistKind = "hint" | "halfHint" | "plausible"
+
+interface Assist {
+  kind: AssistKind
+  /** the move history it was asked for */
+  for: Position[]
+  /** the squares it shows, once computed */
+  squares: Position[] | null
+}
+
 export interface GameState {
   theme: Theme
   engine: Engine
@@ -16,10 +31,8 @@ export interface GameState {
   moveHistory: Position[]
   /** The number of moves shown when replaying; null follows the game */
   viewLength: number | null
-  /** The move history for which a hint was asked */
-  hintFor: Position[] | null
-  /** The hint, once computed */
-  hint: Position | null
+  /** The help asked for with the Hint, Half hint or Plausible button */
+  assist: Assist | null
   /** The move history for which the game-over modal was closed */
   modalClosedFor: Position[] | null
   /**
@@ -89,8 +102,7 @@ export function createInitialState(
     scoreBar: config.scoreBar ?? preferences.scoreBar ?? "always",
     moveHistory,
     viewLength: null,
-    hintFor: null,
-    hint: null,
+    assist: null,
     modalClosedFor: null,
     pending: null,
     importExportGame: importError ? config.game : exportGame(moveHistory),

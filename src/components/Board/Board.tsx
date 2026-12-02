@@ -88,8 +88,7 @@ export function Board({ game }: { game: GomokuGame }) {
             <th>{y + 1}</th>
             {row.map((value, x) => {
               let isLastMove = view.lastPlay.x === x && view.lastPlay.y === y
-              let isHint =
-                view.hintIsCurrent && state.hint?.x === x && state.hint?.y === y
+              let assist = view.assistGrid[y][x]
               let isPending = view.pending?.x === x && view.pending?.y === y
               return (
                 <td key={x}>
@@ -101,7 +100,7 @@ export function Board({ game }: { game: GomokuGame }) {
                     className={
                       (isLastMove ? "cross--highlight " : "") +
                       (view.winningGrid[y][x] ? "cross--winning " : "") +
-                      (isHint ? "cross--hint " : "") +
+                      (assist ? `cross--${assist} ` : "") +
                       (isPending ? "cross--pending" : "")
                     }
                     ariaLabel={getSquareLabel(state, view, { x, y })}

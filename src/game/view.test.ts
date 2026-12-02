@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { importGame } from "../exportImport"
-import { GameState } from "./state"
+import { Position } from "../type"
+import { AssistKind, GameState } from "./state"
 import {
   getAnnouncement,
   getGameView,
@@ -21,8 +22,7 @@ function makeState(moves: string, changes: Partial<GameState> = {}) {
     scoreBar: "always",
     moveHistory: importGame(moves, changes.size ?? 19),
     viewLength: null,
-    hintFor: null,
-    hint: null,
+    assist: null,
     modalClosedFor: null,
     pending: null,
     importExportGame: "",
@@ -94,11 +94,17 @@ describe("getGameView", () => {
 
   test("only shows the hint and the tapped square for their position", () => {
     let state = makeState("J10")
-    let current = { ...state, hintFor: state.moveHistory }
-    expect(getGameView(current).hintIsCurrent).toBe(true)
-    expect(getGameView(current).hintIsPending).toBe(true)
-    let outdated = { ...state, hintFor: [] }
-    expect(getGameView(outdated).hintIsCurrent).toBe(false)
+    let asked = (forHistory: Position[], squares: Position[] | null) => ({
+      ...state,
+      assist: { kind: "hint" as const, for: forHistory, squares },
+    })
+    let current = getGameView(asked(state.moveHistory, null))
+    expect(current.assist).not.toBeNull()
+    expect(current.assistIsPending).toBe(true)
+    let found = getGameView(asked(state.moveHistory, [{ x: 3, y: 4 }]))
+    expect(found.assistIsPending).toBe(false)
+    expect(found.assistGrid[4][3]).toBe("hint")
+    expect(getGameView(asked([], null)).assist).toBeNull()
 
     let pending = {
       position: { x: 0, y: 0 },
@@ -168,10 +174,38 @@ describe("getAnnouncement", () => {
       "Move 9: black at E1. Black wins.",
     )
   })
-  test("tells the hint", () => {
+  let assisted = (kind: AssistKind, squares: Position[]) => {
     let state = makeState("J10")
-    state = { ...state, hintFor: state.moveHistory, hint: { x: 10, y: 10 } }
-    expect(announce(state)).toBe("Move 1: black at J10. Hint: K11.")
+    return { ...state, assist: { kind, for: state.moveHistory, squares } }
+  }
+  test("tells the hint", () => {
+    expect(announce(assisted("hint", [{ x: 10, y: 10 }]))).toBe(
+      "Move 1: black at J10. Hint: K11.",
+    )
+  })
+  test("tells the half hint", () => {
+    let squares = [
+      { x: 10, y: 10 },
+      { x: 8, y: 8 },
+    ]
+    expect(announce(assisted("halfHint", squares))).toBe(
+      "Move 1: black at J10. Half hint: K11 or I9.",
+    )
+  })
+  test("tells the plausible moves", () => {
+    expect(announce(assisted("plausible", [{ x: 10, y: 10 }]))).toBe(
+      "Move 1: black at J10. Plausible move: K11.",
+    )
+    expect(announce(assisted("plausible", []))).toBe(
+      "Move 1: black at J10. No plausible move: Master wins whatever you play.",
+    )
+    let many = Array.from({ length: 30 }, (_, k) => ({
+      x: k % 19,
+      y: 2 + Math.floor(k / 19),
+    }))
+    expect(announce(assisted("plausible", many))).toBe(
+      "Move 1: black at J10. 30 plausible moves of 360 empty squares.",
+    )
   })
 })
 

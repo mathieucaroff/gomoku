@@ -6,7 +6,7 @@ import { useSystemDark } from "../lib/useSystemDark"
 import { savePreferences, saveGame } from "../persistence"
 import { Engine, GomokuConfig, Position, ScoreBar, Versus } from "../type"
 import { pickRandom } from "../utils"
-import { createInitialState, GameState, Theme } from "./state"
+import { AssistKind, createInitialState, GameState, Theme } from "./state"
 import { getGameView, isHumanTurn } from "./view"
 
 /**
@@ -23,7 +23,7 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
   useSaveGame(state)
   useTheme(state, config, styleSheet)
   useAiPlayer(state, view, config, setState)
-  useHint(state, config, setState)
+  useAssist(state, config, setState)
 
   /** Change the game, from the shown position when replaying */
   let setMoveHistory = (moveHistory: Position[]) => (state: GameState) => ({
@@ -127,11 +127,11 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
     },
     /** Stop an AI vs AI game, by letting humans play both sides */
     stop: () => setState((state) => ({ ...state, versus: "humanHuman" })),
-    requestHint: () =>
+    /** Ask for a hint, a half hint or the plausible moves */
+    requestAssist: (kind: AssistKind) =>
       setState((state) => ({
         ...state,
-        hintFor: state.moveHistory,
-        hint: null,
+        assist: { kind, for: state.moveHistory, squares: null },
       })),
     closeModal: () =>
       setState((state) => ({ ...state, modalClosedFor: state.moveHistory })),
@@ -282,37 +282,46 @@ function useAiPlayer(
 }
 
 /**
- * A hint is computed for the move history it was asked for, and dropped if
- * the game changed meanwhile
+ * The help asked for is computed for the move history it was asked for, and
+ * dropped if the game changed, or other help was asked for, meanwhile
  */
-function useHint(state: GameState, config: GomokuConfig, setState: SetState) {
+function useAssist(state: GameState, config: GomokuConfig, setState: SetState) {
+  let asked = state.assist
+  let isWaiting =
+    asked !== null && asked.for === state.moveHistory && asked.squares === null
   useEffect(() => {
-    if (state.hintFor !== state.moveHistory) {
+    if (!asked || !isWaiting) {
       return
     }
-    let requestMoveHistory = state.moveHistory
+    let { kind } = asked
     return requestAiMove(
       {
         engine: state.engine,
         size: state.size,
-        moveHistory: requestMoveHistory,
+        moveHistory: asked.for,
         maximumThinkingTime: +config.maximumThinkingTime,
         verbose: config.verbose,
         requestedAt: Date.now(),
+        task: kind === "hint" ? "move" : kind,
       },
       ({ moveArray }) => {
         setState((state) => {
-          if (state.hintFor !== requestMoveHistory) {
+          if (state.assist !== asked) {
             return state // out of date
           }
-          if (moveArray.length === 0) {
-            return { ...state, hintFor: null }
+          if (kind === "hint") {
+            return moveArray.length === 0
+              ? { ...state, assist: null }
+              : {
+                  ...state,
+                  assist: { ...asked, squares: [pickRandom(moveArray)] },
+                }
           }
-          return { ...state, hint: pickRandom(moveArray) }
+          return { ...state, assist: { ...asked, squares: moveArray } }
         })
       },
     )
-  }, [state.hintFor, state.moveHistory])
+  }, [asked, isWaiting])
 }
 
 /** Ctrl+Z to undo, [ and ] for the previous and next move */

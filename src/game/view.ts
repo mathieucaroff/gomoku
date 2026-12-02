@@ -60,7 +60,17 @@ export function getGameView(state: GameState) {
 
   // A hint is only shown while the game is still in the position it was
   // asked for
-  let hintIsCurrent = state.hintFor === state.moveHistory && !isReplaying
+  let assist =
+    state.assist?.for === state.moveHistory && !isReplaying
+      ? state.assist
+      : null
+  // assistGrid[y][x]: how the square is marked
+  let assistGrid: ("hint" | "plausible" | null)[][] = shownBoard.map((row) =>
+    row.map(() => null),
+  )
+  assist?.squares?.forEach(({ x, y }) => {
+    assistGrid[y][x] = assist.kind === "plausible" ? "plausible" : "hint"
+  })
   // Likewise for the square tapped once on touch screens
   let pending =
     state.pending &&
@@ -90,8 +100,12 @@ export function getGameView(state: GameState) {
     isHumanTurn: isHumanTurn(state.versus, shownTurn),
     /** the evaluation of the shown position, from -1 to 1 */
     score: evaluate(shownBoard, shownTurn),
-    hintIsCurrent,
-    hintIsPending: hintIsCurrent && state.hint === null,
+    /** the help shown, or being computed, for the current position */
+    assist,
+    assistIsPending: assist !== null && assist.squares === null,
+    assistGrid,
+    /** the empty squares of the game, to count the plausible moves out of */
+    emptyCount: state.size * state.size - state.moveHistory.length,
     pending,
     scoreBar: getScoreBarDisplay(state.scoreBar, {
       isOver: gameover || draw,
@@ -147,10 +161,25 @@ export function getAnnouncement(state: GameState, view: GameView) {
       announcement += " Draw, nobody can win any more."
     }
   }
-  if (view.hintIsCurrent && state.hint) {
-    announcement += ` Hint: ${positionToString(state.hint)}.`
+  return announcement + getAssistText(view)
+}
+
+/** What the help asked for found, as a sentence, or "" */
+export function getAssistText({ assist, emptyCount }: GameView) {
+  let squares = assist?.squares
+  if (!assist || !squares) return ""
+  let list = squares.map(positionToString)
+  if (assist.kind === "hint") return ` Hint: ${list[0]}.`
+  if (assist.kind === "halfHint") {
+    return ` Half hint: ${list.join(" or ")}.`
   }
-  return announcement
+  if (squares.length === 0) {
+    return " No plausible move: Master wins whatever you play."
+  }
+  let moves = squares.length === 1 ? "move" : "moves"
+  return squares.length <= 5
+    ? ` Plausible ${moves}: ${list.join(", ")}.`
+    : ` ${squares.length} plausible ${moves} of ${emptyCount} empty squares.`
 }
 
 /** What screen readers say for a square, e.g. "J10, black, move 1, last move" */
@@ -166,7 +195,7 @@ export function getSquareLabel(
     value !== 0 && `move ${view.moveNumberGrid[y][x]}`,
     view.lastPlay.x === x && view.lastPlay.y === y && "last move",
     view.winningGrid[y][x] && "winning line",
-    view.hintIsCurrent && state.hint?.x === x && state.hint?.y === y && "hint",
+    view.assistGrid[y][x],
   ]
     .filter(Boolean)
     .join(", ")
