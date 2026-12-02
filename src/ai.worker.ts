@@ -4,7 +4,11 @@
 
 import { getBoard, getTurn } from "./board"
 import { createEngine } from "./core/createEngine"
-import { searchInParallel } from "./core/master/parallel"
+import {
+  halfHint,
+  plausibleMoves,
+  searchInParallel,
+} from "./core/master/parallel"
 import { Engine, GetMoveOutput, Position } from "./type"
 
 export interface AiRequest {
@@ -18,13 +22,33 @@ export interface AiRequest {
    * of the master engine includes starting the worker
    */
   requestedAt: number
+  /**
+   * The move, by default; the two best moves of Master; or the moves after
+   * which Master does not find a win. The last two ignore `engine`.
+   */
+  task?: "move" | "halfHint" | "plausible"
 }
 
 export type AiResponse = GetMoveOutput
 
 self.onmessage = async (event: MessageEvent<AiRequest>) => {
-  let { engine, size, moveHistory, maximumThinkingTime, verbose, requestedAt } =
-    event.data
+  let {
+    engine,
+    size,
+    moveHistory,
+    maximumThinkingTime,
+    verbose,
+    requestedAt,
+    task = "move",
+  } = event.data
+
+  if (task !== "move") {
+    let response: AiResponse = await (
+      task === "halfHint" ? halfHint : plausibleMoves
+    )(size, moveHistory, requestedAt, verbose)
+    self.postMessage(response)
+    return
+  }
 
   if (engine === "master") {
     // its own thinking time, spread over several workers

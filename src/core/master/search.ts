@@ -393,47 +393,93 @@ export class Searcher {
     }
   }
 
+  /** The moves worth searching at the root, best first by their shapes */
+  rootCandidates() {
+    let n = this.generate(0, -1, 24)
+    return Array.from(this.moveBuffers[0].subarray(0, n))
+  }
+
   /**
    * Iterative deepening over the root moves, in this thread. Returns the
-   * best move found, the moves being ordered best first.
+   * `count` best moves found, best first, and the score of the best.
    */
-  searchRoot(moves: number[], limits: Limits, log?: (text: string) => void) {
-    let bestMove = moves[0]
-    let bestScore = -INFINITY
+  searchRoot(
+    moves: number[],
+    limits: Limits,
+    log?: (text: string) => void,
+    count = 1,
+  ) {
+    let best: Scored[] = moves
+      .slice(0, count)
+      .map((move) => ({ move, score: -INFINITY }))
     let scores = new Map<number, number>()
     this.deadline = limits.hard
     let moveCount = this.board.moveCount
     for (let depth = 1; depth < MAX_PLY - 4; depth++) {
-      let alpha = -INFINITY
-      let iterationBest = -1
+      let top: Scored[] = []
       try {
         for (let move of moves) {
-          let score = this.searchRootMove(move, depth, alpha)
+          let bound = top.length < count ? -INFINITY : top[count - 1].score
+          let score = this.searchRootMove(move, depth, bound)
           scores.set(move, score)
-          if (score > alpha) {
-            alpha = score
-            iterationBest = move
-          }
+          if (score > bound) insertTop(top, { move, score }, count)
         }
       } catch (error) {
         if (!(error instanceof Aborted)) throw error
         while (this.board.moveCount > moveCount) this.board.undo()
-        // the first move, searched in full, or a better one, is reliable
-        if (iterationBest >= 0) {
-          bestMove = iterationBest
-          bestScore = alpha
-        }
+        // the first moves, searched in full, or better ones, are reliable
+        if (top.length >= Math.min(count, moves.length)) best = top
         log?.(`depth ${depth} interrupted`)
         break
       }
-      bestMove = iterationBest
-      bestScore = alpha
+      best = top
       moves = [...moves].sort(
         (a, b) => (scores.get(b) ?? -INFINITY) - (scores.get(a) ?? -INFINITY),
       )
-      log?.(`depth ${depth}: score ${bestScore}, ${this.nodes} nodes`)
-      if (Math.abs(bestScore) > WIN_BOUND || Date.now() > limits.soft) break
+      log?.(`depth ${depth}: score ${best[0].score}, ${this.nodes} nodes`)
+      if (Math.abs(best[0].score) > WIN_BOUND || Date.now() > limits.soft) break
     }
-    return { move: bestMove, score: bestScore }
+    return { moves: best.map(({ move }) => move), score: best[0].score }
+  }
+
+  /**
+   * Whether the opponent, searching for `budget` milliseconds, finds a
+   * win once the color to move has played the move
+   */
+  refutes(move: number, budget: number) {
+    let board = this.board
+    let color = board.turn()
+    // a move which wins cannot be refuted
+    if (board.threatAt(move, color) === Threat.FIVE) return false
+    let deadline = Date.now() + budget
+    board.play(move, color)
+    try {
+      let root = this.analyzeRoot(Date.now() + budget / 2)
+      if (root.decided && WINNING_REASONS.has(root.reason)) return true
+      if (root.moves.length === 0) return false
+      let { score } = this.searchRoot(root.moves, {
+        soft: deadline,
+        hard: deadline,
+      })
+      return score > WIN_BOUND
+    } finally {
+      board.undo()
+    }
   }
 }
+
+/** A root move and its score */
+export interface Scored {
+  move: number
+  score: number
+}
+
+/** Add the move to the best moves, best first, keeping `count` of them */
+export function insertTop(top: Scored[], scored: Scored, count: number) {
+  let k = top.findIndex(({ score }) => score < scored.score)
+  top.splice(k < 0 ? top.length : k, 0, scored)
+  if (top.length > count) top.length = count
+}
+
+/** The reasons of analyzeRoot() which mean a win for the color to move */
+const WINNING_REASONS = new Set(["five", "open four", "VCF", "VCT"])

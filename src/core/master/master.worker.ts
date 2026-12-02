@@ -20,9 +20,18 @@ export type HelperRequest =
       depth: number
       alpha: number
     }
+  | {
+      /** whether the opponent finds a win after the move, see refutes() */
+      type: "refutes"
+      id: number
+      move: number
+      budget: number
+    }
 
 export type HelperResponse =
-  { id: number; score: number; nodes: number } | { id: number; aborted: true }
+  | { id: number; score: number; nodes: number }
+  | { id: number; refuted: boolean }
+  | { id: number; aborted: true }
 
 let searcher: Searcher
 let hard = 0
@@ -34,10 +43,16 @@ self.onmessage = (event: MessageEvent<HelperRequest>) => {
     hard = request.hard
     return
   }
+  let response: HelperResponse
+  if (request.type === "refutes") {
+    let { id, move, budget } = request
+    response = { id, refuted: searcher.refutes(move, budget) }
+    self.postMessage(response)
+    return
+  }
   let { id, move, depth, alpha } = request
   let moveCount = searcher.board.moveCount
   searcher.deadline = hard
-  let response: HelperResponse
   try {
     let score = searcher.searchRootMove(move, depth, alpha)
     response = { id, score, nodes: searcher.nodes }

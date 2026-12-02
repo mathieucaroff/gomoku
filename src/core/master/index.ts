@@ -55,9 +55,9 @@ export class MasterEngine implements GomokuEngine {
       this.log(`${root.reason}, ${Date.now() - beginning} ms`)
       return { gameover: false, moveArray: root.moves.map(toPosition) }
     }
-    let { move } = searcher.searchRoot(root.moves, limits, (text) =>
+    let [move] = searcher.searchRoot(root.moves, limits, (text) =>
       this.log(text),
-    )
+    ).moves
     this.log(`${searcher.nodes} nodes, ${Date.now() - beginning} ms`)
     return { gameover: false, moveArray: [toPosition(move)] }
   }
