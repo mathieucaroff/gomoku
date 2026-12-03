@@ -8,7 +8,7 @@ import { Engine, GomokuConfig, Position, ScoreBar, Versus } from "../type"
 import { pickRandom } from "../utils"
 import { recallPlausible, rememberPlausible } from "./plausibleMemo"
 import { AssistKind, createInitialState, GameState, Theme } from "./state"
-import { getGameView, isHumanTurn } from "./view"
+import { getAiVsAiEngine, getGameView, isHumanTurn } from "./view"
 
 /**
  * The state of the game, what derives from it, and the actions that change
@@ -263,14 +263,8 @@ function useAiPlayer(
       return
     }
 
-    let { engine } = state
-    if (
-      state.versus === "aiAi" &&
-      turn === 2 &&
-      state.secondEngine !== "same"
-    ) {
-      engine = state.secondEngine
-    }
+    let engine =
+      state.versus === "aiAi" ? getAiVsAiEngine(state, turn) : state.engine
 
     let requestMoveHistory = state.moveHistory
     return requestAiMove(

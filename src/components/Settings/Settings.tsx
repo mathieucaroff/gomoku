@@ -2,6 +2,7 @@ import React from "react"
 import { BOARD_SIZE_OPTIONS } from "../../board"
 import { Theme } from "../../game/state"
 import { GomokuGame } from "../../game/useGomokuGame"
+import { ENGINE_LABEL, getEngineName } from "../../game/view"
 import { Engine, ScoreBar, Versus } from "../../type"
 import { UrlExportButton } from "../UrlExportButton/UrlExportButton"
 
@@ -10,15 +11,6 @@ const versusOptionArray: Record<Versus, string> = {
   aiHuman: "AI vs Human",
   humanHuman: "Human vs Human",
   aiAi: "AI vs AI",
-}
-
-const engineOptionArray: Record<Engine, string> = {
-  defensiveOne: "Defensive one (easy)",
-  basicOne: "One (normal)",
-  pvsOne: "PVS-one (normal-hard)",
-  basicTwo: "Two (very hard)",
-  pvsTwo: "PVS-two (very very hard)",
-  master: "Master (strongest)",
 }
 
 /** The game mode, engines, board size and display settings */
@@ -56,7 +48,7 @@ export function Settings({ game }: { game: GomokuGame }) {
             }
             value={state.engine}
           >
-            {Object.entries(engineOptionArray).map(([value, text]) => (
+            {Object.entries(ENGINE_LABEL).map(([value, text]) => (
               <option {...{ value, key: value }}>{text}</option>
             ))}
           </select>
@@ -71,11 +63,8 @@ export function Settings({ game }: { game: GomokuGame }) {
             }
             value={state.secondEngine}
           >
-            <option value="same">
-              Same (
-              {engineOptionArray[state.engine].replace(/ ?\([^()]*\)/, "")})
-            </option>
-            {Object.entries(engineOptionArray).map(([value, text]) => (
+            <option value="same">Same ({getEngineName(state.engine)})</option>
+            {Object.entries(ENGINE_LABEL).map(([value, text]) => (
               <option {...{ value, key: value }}>{text}</option>
             ))}
           </select>

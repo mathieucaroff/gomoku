@@ -1,7 +1,7 @@
 import React from "react"
 import { AssistKind } from "../../game/state"
 import { GomokuGame } from "../../game/useGomokuGame"
-import { getAssistText } from "../../game/view"
+import { getAiVsAiEngine, getAssistText, getEngineName } from "../../game/view"
 import { Turn } from "../../type"
 import { Cross } from "../Cross/Cross"
 import { Modal } from "../Modal/Modal"
@@ -49,6 +49,21 @@ export function GameControls({ game }: { game: GomokuGame }) {
     gameover
       ? ""
       : ", the AI is thinking..."
+
+  // The end of game message names the engines, when it tells them apart: in
+  // an AI vs AI game, only if the two AIs use different engines
+  let engineName = getEngineName(state.engine)
+  let firstName = getEngineName(getAiVsAiEngine(state, 1))
+  let secondName = getEngineName(getAiVsAiEngine(state, 2))
+  let aiVsAiNamed = firstName !== secondName
+  let equalityBetween =
+    state.versus === "humanHuman"
+      ? ""
+      : state.versus !== "aiAi"
+        ? ` with ${engineName}`
+        : aiVsAiNamed
+          ? ` between ${firstName} and ${secondName}`
+          : ""
 
   let gameStatus = gameover ? (
     <>
@@ -136,7 +151,9 @@ export function GameControls({ game }: { game: GomokuGame }) {
         state.modalClosedFor !== state.moveHistory && (
           <Modal className="game-status-modal" onClose={actions.closeModal}>
             {!gameover ? (
-              <>Equality was reached after {moveCount} moves</>
+              <>
+                Equality{equalityBetween} was reached after {moveCount} moves
+              </>
             ) : state.versus === "humanHuman" ? (
               <>
                 Player {<Cross value={winner} textual />} won in {moveCount}{" "}
@@ -144,19 +161,20 @@ export function GameControls({ game }: { game: GomokuGame }) {
               </>
             ) : state.versus === "aiAi" ? (
               <>
-                AI {<Cross value={winner} textual />} won in {moveCount} moves
+                {aiVsAiNamed ? (winner === 1 ? firstName : secondName) : "AI"}{" "}
+                {<Cross value={winner} textual />} won in {moveCount} moves
               </>
             ) : (state.versus === "humanAi") === (turn === 2) ? (
               <>
                 Victory!
                 <br />
-                You won after {moveCount} moves
+                You beat {engineName} after {moveCount} moves
               </>
             ) : (
               <>
                 Defeat!
                 <br />
-                You lost after {moveCount} moves
+                {engineName} beat you after {moveCount} moves
               </>
             )}
             <div>

@@ -1,8 +1,30 @@
 import { findWinningLines, getBoard, getTurn, isDraw } from "../board"
 import { evaluate } from "../core/evaluate"
-import { Position, ScoreBar, Turn, Versus } from "../type"
+import { Engine, Position, ScoreBar, Turn, Versus } from "../type"
 import { positionToString, STONE_NAME } from "../utils"
 import { GameState } from "./state"
+
+/** The engines as the settings list them, with their difficulty */
+export const ENGINE_LABEL: Record<Engine, string> = {
+  defensiveOne: "Defensive one (easy)",
+  basicOne: "One (normal)",
+  pvsOne: "PVS-one (normal-hard)",
+  basicTwo: "Two (very hard)",
+  pvsTwo: "PVS-two (very very hard)",
+  master: "Master (strongest)",
+}
+
+/** The name of an engine, without its difficulty */
+export function getEngineName(engine: Engine) {
+  return ENGINE_LABEL[engine].replace(/ ?\([^()]*\)/, "")
+}
+
+/** The engine that plays the given turn of an AI vs AI game */
+export function getAiVsAiEngine(state: GameState, turn: Turn) {
+  return turn === 2 && state.secondEngine !== "same"
+    ? state.secondEngine
+    : state.engine
+}
 
 /** Whether the human plays the given turn in this game mode */
 export function isHumanTurn(versus: Versus, turn: Turn) {

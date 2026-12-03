@@ -258,6 +258,31 @@ describe("playing against the AI", () => {
 describe("the end of the game", () => {
   const won = "?versus=humanHuman&game=A1_A2+B1_B2+C1_C2+D1_D2+E1"
 
+  test("the message names the AI engine", async () => {
+    let modalText = async (search: string) => {
+      let { page, close } = await openPage(app, search)
+      let text = await page.$eval(".game-status-modal", (e) => e.textContent)
+      await close()
+      return text
+    }
+    let game = "game=A1_A2+B1_B2+C1_C2+D1_D2+E1"
+    expect(await modalText(`?versus=humanAi&engine=pvsTwo&${game}`)).toContain(
+      "You beat PVS-two",
+    )
+    expect(await modalText(`?versus=aiHuman&engine=master&${game}`)).toContain(
+      "Master beat you",
+    )
+    expect(
+      await modalText(
+        `?versus=aiAi&engine=basicOne&secondEngine=master&${game}`,
+      ),
+    ).toMatch(/\bOne\s+won/)
+    // the same engine on both sides: not named
+    expect(
+      await modalText(`?versus=aiAi&engine=master&secondEngine=same&${game}`),
+    ).toMatch(/\bAI\s+won/)
+  })
+
   test("highlights the winning five and fills the score bar", async () => {
     let { page, close } = await openPage(app, won)
     expect((await page.$$("table.board .cross--winning")).length).toBe(5)
