@@ -183,8 +183,8 @@ export function GameControls({ game }: { game: GomokuGame }) {
       </p>
       <p className="shortcuts">
         Keyboard: <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>[</kbd> <kbd>]</kbd>{" "}
-        previous / next move, arrow keys to move on the board, <kbd>Escape</kbd>{" "}
-        to close the end of game message
+        previous / next move, arrow keys to move on the board and in the move
+        list,<kbd>Escape</kbd> to close the end of game message
       </p>
     </>
   )

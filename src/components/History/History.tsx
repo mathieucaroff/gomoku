@@ -23,6 +23,28 @@ export function History({ game }: { game: GomokuGame }) {
     lastHistoryHalfLengthRef.current = halfLength
   }, [state.moveHistory.length])
 
+  /**
+   * The arrow keys move through the table, showing each move: left and right
+   * go to the previous and next move, up and down to the row above or below
+   */
+  let handleMoveKeyDown = (event: React.KeyboardEvent, index: number) => {
+    let step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[
+      event.code
+    ]
+    if (step === undefined) {
+      return
+    }
+    event.preventDefault()
+    let target = index + step
+    if (target < 0 || target >= state.moveHistory.length) {
+      return
+    }
+    historyScrollRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-move-index="${target}"]`)
+      ?.focus()
+    actions.showPosition(target + 1)
+  }
+
   let renderMove = (move: Position, index: number) => (
     <td
       className={
@@ -32,7 +54,9 @@ export function History({ game }: { game: GomokuGame }) {
       <button
         className="history-move"
         title="Show the position after this move"
+        data-move-index={index}
         onClick={() => actions.showPosition(index + 1)}
+        onKeyDown={(event) => handleMoveKeyDown(event, index)}
       >
         <Cross value={((index % 2) + 1) as Turn} textual />{" "}
         {positionToString(move)}

@@ -313,6 +313,33 @@ describe("replay", () => {
     expect((await page.$$(".history-move")).length).toBe(2)
     await close()
   })
+
+  test("the arrow keys move through the move list, showing each move", async () => {
+    let { page, close } = await openPage(
+      app,
+      "?versus=humanHuman&game=J10_K11+J11_K10",
+    )
+    let shownIndex = () =>
+      page.$eval(".history-shown button", (e) =>
+        e.getAttribute("data-move-index"),
+      )
+    let focusedIndex = () =>
+      page.evaluate(() =>
+        document.activeElement?.getAttribute("data-move-index"),
+      )
+    await page.focus('[data-move-index="0"]')
+    await page.keyboard.press("ArrowRight")
+    expect(await shownIndex()).toBe("1")
+    expect(await focusedIndex()).toBe("1")
+    await page.keyboard.press("ArrowDown")
+    expect(await focusedIndex()).toBe("3")
+    expect(await page.$(".history-shown")).toBeNull() // the live position
+    await page.keyboard.press("ArrowLeft")
+    expect(await shownIndex()).toBe("2")
+    await page.keyboard.press("ArrowUp")
+    expect(await shownIndex()).toBe("0")
+    await close()
+  })
 })
 
 describe("move numbers", () => {
