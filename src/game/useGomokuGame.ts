@@ -53,6 +53,9 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
     })
   }
 
+  /** Whether leaving the game now would lose a game being played */
+  let inProgress = state.moveHistory.length > 0 && !view.gameover && !view.draw
+
   let actions = {
     setVersus: (versus: Versus) => setState((state) => ({ ...state, versus })),
     setEngine: (engine: Engine) => setState((state) => ({ ...state, engine })),
@@ -60,8 +63,6 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
       setState((state) => ({ ...state, secondEngine })),
     /** Start a new game on a board of another size */
     setSize: (size: number) => {
-      let inProgress =
-        state.moveHistory.length > 0 && !view.gameover && !view.draw
       if (
         inProgress &&
         !confirm("Changing the board size starts a new game.")
@@ -117,6 +118,13 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
       )
     },
     playAgain: () => setState(setMoveHistory([])),
+    /** Start a new game, after asking if the current one is not over */
+    newGame: () => {
+      if (inProgress && !confirm("Abandon the current game?")) {
+        return
+      }
+      setState(setMoveHistory([]))
+    },
     /** Show the position after the given number of moves */
     showPosition: (length: number) => {
       setState((state) => ({

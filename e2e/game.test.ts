@@ -290,6 +290,14 @@ describe("the end of the game", () => {
     expect(await countStones(page)).toBe(0)
     await close()
   })
+
+  test("New game empties the board of a game in progress", async () => {
+    let { page, close } = await openPage(app, "?versus=humanHuman&game=J10_K11")
+    expect(await countStones(page)).toBe(2)
+    await clickButton(page, "New game")
+    expect(await countStones(page)).toBe(0)
+    await close()
+  })
 })
 
 describe("move numbers", () => {

@@ -73,6 +73,13 @@ export function GameControls({ game }: { game: GomokuGame }) {
           onClick={actions.undo}
         >
           Undo last move
+        </button>{" "}
+        <button
+          disabled={state.moveHistory.length === 0}
+          title="Start a new game on an empty board"
+          onClick={actions.newGame}
+        >
+          New game
         </button>
       </div>
       <div className="assist-buttons">
