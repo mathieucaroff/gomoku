@@ -134,6 +134,13 @@ export function useGomokuGame(config: GomokuConfig, styleSheet: CSSStyleSheet) {
           length >= state.moveHistory.length ? null : Math.max(0, length),
       }))
     },
+    /** Drop the moves after the shown position, to play on from it */
+    continueFromHere: () =>
+      setState((state) =>
+        state.viewLength === null
+          ? state
+          : setMoveHistory(state.moveHistory.slice(0, state.viewLength))(state),
+      ),
     /** Stop an AI vs AI game, by letting humans play both sides */
     stop: () => setState((state) => ({ ...state, versus: "humanHuman" })),
     /** Ask for a hint, a half hint or the plausible moves */

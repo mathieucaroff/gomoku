@@ -76,9 +76,17 @@ export function History({ game }: { game: GomokuGame }) {
           ⏭
         </button>{" "}
         {isReplaying && (
-          <span>
-            move {shownLength} of {state.moveHistory.length}
-          </span>
+          <>
+            <span>
+              move {shownLength} of {state.moveHistory.length}
+            </span>{" "}
+            <button
+              title="Drop the moves after this position and play on from it"
+              onClick={actions.continueFromHere}
+            >
+              Continue from here
+            </button>
+          </>
         )}
       </div>
       {/* the header stays at the top when the moves scroll */}

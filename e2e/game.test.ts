@@ -300,6 +300,21 @@ describe("the end of the game", () => {
   })
 })
 
+describe("replay", () => {
+  test("Continue from here drops the moves after the shown position", async () => {
+    let { page, close } = await openPage(
+      app,
+      "?versus=humanHuman&game=J10_K11+J11",
+    )
+    await page.click('button[aria-label="Previous move"]')
+    await clickButton(page, "Continue from here")
+    expect(await countStones(page)).toBe(2)
+    expect(await page.$(".history-shown")).toBeNull()
+    expect((await page.$$(".history-move")).length).toBe(2)
+    await close()
+  })
+})
+
 describe("move numbers", () => {
   test("show on the stones when checked, and are remembered", async () => {
     let { page, close } = await openPage(app, "?versus=humanHuman&game=J10_K11")
