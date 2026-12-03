@@ -273,6 +273,13 @@ table {
 /* Replay buttons */
 .replay {
     margin-bottom: 4px;
+    /* as wide as the table below, at least 220px: its content wraps instead
+       of widening the column */
+    contain: inline-size;
+}
+/* "move 3 of 12", hard to read when cut */
+.replay span {
+    white-space: nowrap;
 }
 .replay button {
     min-width: 32px;
